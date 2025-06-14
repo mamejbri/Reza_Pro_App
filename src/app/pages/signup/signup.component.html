@@ -1,0 +1,64 @@
+<div class="signup-container">
+    <div class="image-side">
+        <button class="back-btn" (click)="back()">
+            <i class="pi pi-chevron-left"></i>
+        </button>
+    </div>
+
+    <div class="form-side" *ngIf="!submitted; else confirmationTemplate">
+        <img src="/assets/images/logo.png" alt="REZA Logo" class="logo" />
+
+        <div class="form-group">
+            <div class="radio-wrapper">
+                <p class="radio-label">Je veux mettre en place reza pour mon :</p>
+                <div class="radio-group">
+                    <div class="radio-item">
+                        <p-radioButton name="type" value="restaurant" [(ngModel)]="type" inputId="r1" />
+                        <label for="r1">Restaurant</label>
+                    </div>
+                    <div class="radio-item">
+                        <p-radioButton name="type" value="salon" [(ngModel)]="type" inputId="r2" />
+                        <label for="r2">Salon de beauté</label>
+                    </div>
+                    <div class="radio-item">
+                        <p-radioButton name="type" value="tourisme" [(ngModel)]="type" inputId="r3" />
+                        <label for="r3">Activité touristique</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label>Gérant de l’établissement*</label>
+                    <input type="text" pInputText [(ngModel)]="manager" />
+                </div>
+
+                <div class="input-wrapper">
+                    <label>Numéro de téléphone*</label>
+                    <input type="text" pInputText [(ngModel)]="phone" />
+                </div>
+
+                <div class="input-wrapper">
+                    <label>E-mail*</label>
+                    <input type="email" pInputText [(ngModel)]="email" />
+                </div>
+
+                <div class="input-wrapper">
+                    <label>Mot de passe</label>
+                    <input type="password" pInputText [(ngModel)]="password" />
+                </div>
+            </div>
+
+            <button pButton type="button" label="Valider" class="p-button-danger" (click)="submit()"></button>
+        </div>
+    </div>
+
+    <ng-template #confirmationTemplate>
+        <div class="form-side confirmation">
+            <img src="/assets/images/logo.png" alt="REZA Logo" class="logo" />
+            <i class="pi pi-check-circle check-icon"></i>
+            <h3>Votre demande a bien été enregistrée</h3>
+            <p>Un expert REZA vous recontactera<br />dans les plus brefs délais !</p>
+        </div>
+    </ng-template>
+</div>

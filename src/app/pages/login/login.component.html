@@ -1,0 +1,28 @@
+<div class="login-container">
+    <img src="/assets/images/logo.png" alt="REZA Logo" class="logo" />
+
+    <div class="login-wrapper">
+        <div class="form-group">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label for="email">E-mail</label>
+                    <input id="email" type="email" pInputText [(ngModel)]="email" />
+                </div>
+                <div class="input-wrapper">
+                    <label for="password">Mot de passe</label>
+                    <input id="password" type="password" pInputText [(ngModel)]="password" />
+                </div>
+            </div>
+            <div class="link-wrapper">
+                <a routerLink="/forgot-password">Mot de passe oublié ?</a>
+            </div>
+        </div>
+
+        <div class="button-wrapper">
+            <button pButton type="button" label="Se connecter" class="p-button-raised p-button-danger"
+                routerLink="/dashboard"></button>
+            <button pButton type="button" label="Rejoindre REZA" class="p-button-outlined p-button-danger"
+                routerLink="/signup"></button>
+        </div>
+    </div>
+</div>

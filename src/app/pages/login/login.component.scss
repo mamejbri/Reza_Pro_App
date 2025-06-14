@@ -1,0 +1,70 @@
+:host {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 32px;
+}
+
+.login-container {
+    background: rgba(0, 0, 0, 0.03);
+    padding: 32px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 616px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+
+    .logo {
+        max-width: 100px;
+        display: block;
+    }
+
+    .login-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        width: 100%;
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+
+            .input-group {
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+
+                .input-wrapper {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+
+                    label {
+                        font-size: 18px;
+                        color: #000;
+                    }
+                }
+            }
+
+            .link-wrapper {
+                display: flex;
+                justify-content: flex-end;
+
+                a {
+                    font-size: 18px;
+                    color: #000;
+                }
+            }
+        }
+
+        .button-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+    }
+}

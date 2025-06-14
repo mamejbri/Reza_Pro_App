@@ -1,3 +1,30 @@
 import { Routes } from '@angular/router';
+import { LoginComponent } from './pages/login/login.component';
+import { SignupComponent } from './pages/signup/signup.component';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { AgendaComponent } from './pages/agenda/agenda.component';
+import { SettingsComponent } from './pages/settings/settings.component';
+import { SmsEmailComponent } from './pages/sms-email/sms-email.component';
+import { AnalyticsComponent } from './pages/analytics/analytics.component';
+import { ClientsComponent } from './pages/clients/clients.component';
+import { ReviewsComponent } from './pages/reviews/reviews.component';
+import { InvoicesComponent } from './pages/invoices/invoices.component';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+    { path: 'login', component: LoginComponent },
+    { path: 'signup', component: SignupComponent },
+    {
+        path: '',
+        children: [
+            { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+            { path: 'dashboard', component: DashboardComponent },
+            { path: 'agenda', component: AgendaComponent },
+            { path: 'settings', component: SettingsComponent },
+            { path: 'sms-email', component: SmsEmailComponent },
+            { path: 'analytics', component: AnalyticsComponent },
+            { path: 'clients', component: ClientsComponent },
+            { path: 'reviews', component: ReviewsComponent },
+            { path: 'invoices', component: InvoicesComponent }
+        ]
+    }
+];
