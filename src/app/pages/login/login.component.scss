@@ -43,9 +43,10 @@
                     flex-direction: column;
                     gap: 8px;
 
-                    label {
-                        font-size: 18px;
-                        color: #000;
+                    input {
+                        background: var(--p-surface-0);
+                        color: var(--p-surface-950);
+                        text-align: center;
                     }
                 }
             }
@@ -55,8 +56,7 @@
                 justify-content: flex-end;
 
                 a {
-                    font-size: 18px;
-                    color: #000;
+                    color: var(--p-surface-950);
                 }
             }
         }
