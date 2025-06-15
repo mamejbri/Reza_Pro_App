@@ -1,5 +1,86 @@
-/* You can add global styles to this file, and also import other style files */
+@import "primeicons/primeicons.css";
+@import 'assets/fonts/inter/inter.css';
+
+html {
+    font-family: 'Inter', sans-serif;
+}
+
 body {
     margin: 0;
     padding: 0;
+}
+
+/* Typography */
+p,
+label {
+    margin: 0;
+}
+
+.font-thin {
+    font-weight: 100;
+}
+
+.font-extralight {
+    font-weight: 200;
+}
+
+.font-light {
+    font-weight: 300;
+}
+
+.font-normal {
+    font-weight: 400;
+}
+
+.font-medium {
+    font-weight: 500;
+}
+
+.font-semibold {
+    font-weight: 600;
+}
+
+.font-bold {
+    font-weight: 700;
+}
+
+.text-sm {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.text-base {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.text-lg {
+    font-size: 18px;
+    line-height: 28px;
+}
+
+.text-2xl {
+    font-size: 24px;
+    line-height: 32px;
+}
+
+/* Button */
+.p-button {
+    &.w-full {
+        width: 100%;
+    }
+
+    &.left-aligned {
+        justify-content: flex-start;
+    }
+
+    &.p-button-lg.p-button-icon-only.p-button-rounded {
+        background-color: var(--p-surface-0);
+        padding: 0;
+    }
+}
+
+/* Input */
+.p-inputtext.p-component {
+    font-size: 18px;
 }
