@@ -1,1 +1,13 @@
-<p>header works!</p>
+<div class="header-wrapper">
+    <img src="/assets/images/logo.png" alt="REZA Logo" class="logo" />
+    <div class="button-wrapper">
+        <p-button *ngIf="isMobile" icon="pi pi-bars" [rounded]="true" [text]="true" [raised]="true" severity="primary"
+            size="large" (click)="toggleDrawer()" />
+        <p-button icon="pi pi-bell" [rounded]="true" [text]="true" [raised]="true" severity="primary" size="large" />
+    </div>
+</div>
+
+<p-drawer [(visible)]="visibleDrawer" [modal]="true" [position]="'left'" [dismissible]="true" [showCloseIcon]="true"
+    [style]="{ width: 'unset' }">
+    <app-sidebar (closeDrawer)="visibleDrawer = false"></app-sidebar>
+</p-drawer>

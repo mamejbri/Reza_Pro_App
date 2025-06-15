@@ -1,5 +1,22 @@
+:host {
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    margin: 11px 20px;
+}
+
+@media (max-width: 768px) {
+    .desktop-only {
+        display: none;
+    }
+}
+
 .app-layout {
     display: flex;
+    gap: 30px;
+    padding: 0 20px 11px;
 }
 
 .main-content {

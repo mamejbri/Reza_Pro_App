@@ -1,1 +1,14 @@
-<p>sidebar works!</p>
+<div class="sidebar">
+    <div class="sidebar-wrapper">
+        <ng-container *ngFor="let item of sidebarItems">
+            <p-button [severity]="selected === item.route ? 'primary' : 'secondary'" (click)="navigate(item.route)"
+                [label]="item.label" [icon]="item.icon ? 'pi ' + item.icon : ''" iconPos="left" size="large"
+                styleClass="w-full left-aligned"></p-button>
+        </ng-container>
+    </div>
+
+    <p-button [severity]="selected === 'invoices' ? 'primary' : 'secondary'" label="Paiement et factures"
+        (click)="navigate('invoices')" size="large" styleClass="w-full left-aligned"></p-button>
+    <p-button severity="primary" label="Se déconnecter" (click)="navigate('login')" size="large"
+        styleClass="w-full"></p-button>
+</div>

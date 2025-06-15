@@ -1,0 +1,19 @@
+.header-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--p-surface-100);
+    padding: 10px 20px;
+    border-radius: 18px;
+    height: 80px;
+
+    img {
+        height: 93px;
+    }
+
+    .button-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+}

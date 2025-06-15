@@ -3,9 +3,11 @@
 </ng-container>
 
 <ng-template #mainLayout>
-  <app-header></app-header>
+  <header>
+    <app-header></app-header>
+  </header>
   <div class="app-layout">
-    <app-sidebar></app-sidebar>
+    <app-sidebar class="desktop-only"></app-sidebar>
     <main class="main-content">
       <router-outlet></router-outlet>
     </main>
