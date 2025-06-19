@@ -49,6 +49,10 @@ const MyPreset = definePreset(Aura, {
               paddingX: '32px',
               iconOnlyWidth: '60px',
             },
+            sm: {
+              paddingY: '12px',
+              paddingX: '24px',
+            },
             secondary: {
               color: '{surface.950}',
               hover: {
@@ -76,7 +80,7 @@ const MyPreset = definePreset(Aura, {
       colorScheme: {
         light: {
           root: {
-            paddingY: '16px',
+            paddingY: '12px',
             paddingX: '32px',
             borderColor: '{surface.100}',
             hoverBorderColor: '{surface.200}',
@@ -117,6 +121,36 @@ const MyPreset = definePreset(Aura, {
             },
             color: '{surface.900}',
             shadow: 'unset',
+          },
+        },
+      },
+    },
+    dialog: {
+      colorScheme: {
+        light: {
+          root: {
+            color: '{surface.950}',
+          },
+        },
+      },
+    },
+    checkbox: {
+      colorScheme: {
+        light: {
+          root: {
+            borderColor: '{primary.500}',
+            borderRadius: '2px',
+            width: '18px',
+            height: '18px',
+            hover: {
+              borderColor: '{primary.700}'
+            },
+            icon: {
+              checked: {
+                color: 'transparent',
+                hoverColor: 'transparent'
+              }
+            }
           },
         },
       },
