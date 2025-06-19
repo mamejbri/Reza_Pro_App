@@ -3,7 +3,8 @@ import { LoginComponent } from './pages/login/login.component';
 import { SignupComponent } from './pages/signup/signup.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { AgendaComponent } from './pages/agenda/agenda.component';
-import { SettingsComponent } from './pages/settings/settings.component';
+import { ConfigAgendaComponent } from './pages/config-agenda/config-agenda.component';
+import { EstablishmentComponent } from './pages/establishment/establishment.component';
 import { SmsEmailComponent } from './pages/sms-email/sms-email.component';
 import { AnalyticsComponent } from './pages/analytics/analytics.component';
 import { ClientsComponent } from './pages/clients/clients.component';
@@ -19,7 +20,8 @@ export const routes: Routes = [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
             { path: 'dashboard', component: DashboardComponent },
             { path: 'agenda', component: AgendaComponent },
-            { path: 'settings', component: SettingsComponent },
+            { path: 'config-agenda', component: ConfigAgendaComponent },
+            { path: 'establishment', component: EstablishmentComponent },
             { path: 'sms-email', component: SmsEmailComponent },
             { path: 'analytics', component: AnalyticsComponent },
             { path: 'clients', component: ClientsComponent },

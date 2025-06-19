@@ -1,0 +1,78 @@
+.config-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        border-radius: 8px;
+        background: var(--p-surface-100);
+
+        .title-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+
+            .action-wrapper {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 16px;
+
+                >span {
+                    text-decoration: underline;
+                    cursor: pointer;
+                }
+            }
+        }
+
+        .prestation-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 12px 24px;
+            border-radius: 8px;
+            background: var(--p-surface-0);
+
+            .text-wrapper {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .action-wrapper {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 16px;
+
+                >span {
+                    text-decoration: underline;
+                    cursor: pointer;
+                }
+            }
+        }
+
+        h3,
+        h4 {
+            margin: 0;
+        }
+    }
+}
+
+.dialog-form-wrapper {
+    overflow: auto;
+    max-height: calc(100vh - 445px);
+    min-height: 250px;
+
+    .checkbox-wrapper {
+        padding: 6px 12px;
+        background: var(--p-surface-100);
+    }
+}

@@ -23,8 +23,8 @@ export class SidebarComponent {
   sidebarItems: SidebarItem[] = [
     { label: 'Dashboard', icon: 'pi-th-large', route: 'dashboard' },
     { label: 'Agenda', icon: 'pi-calendar', route: 'agenda' },
-    { label: 'Paramètres agenda', icon: 'pi-sliders-h', route: 'settings' },
-    { label: 'Paramètre établissement', icon: 'pi-shop', route: 'settings' },
+    { label: 'Paramètres agenda', icon: 'pi-sliders-h', route: 'config-agenda' },
+    { label: 'Paramètre établissement', icon: 'pi-shop', route: 'establishment' },
     { label: 'SMS & EMAIL', icon: 'pi-comment', route: 'sms-email' },
     { label: 'Analytics', icon: 'pi-chart-bar', route: 'analytics' },
     { label: 'Clients', icon: 'pi-user', route: 'clients' },
