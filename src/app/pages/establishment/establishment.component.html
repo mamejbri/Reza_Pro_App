@@ -1,0 +1,33 @@
+<div class="tab-container">
+    <!-- Tabs for Desktop -->
+    <div class="tab-buttons" *ngIf="!isMobile">
+        <p-button *ngFor="let tab of tabs" [label]="tab.label"
+            [severity]="selectedTab === tab.key ? 'primary' : 'secondary'" (click)="selectTab(tab.key)" size="small"
+            class="tab-button"></p-button>
+    </div>
+
+    <!-- Content for Desktop -->
+    <div class="tab-content" *ngIf="!isMobile">
+        <ng-container [ngSwitch]="selectedTab">
+            <div *ngSwitchCase="'fiche'">Invoices Content</div>
+            <div *ngSwitchCase="'gestion'">Payments Content</div>
+            <div *ngSwitchCase="'collaborateur'">Reports Content</div>
+            <div *ngSwitchCase="'ressources'">Settings Content</div>
+        </ng-container>
+    </div>
+
+    <!-- Accordion for Mobile -->
+    <div *ngIf="isMobile">
+        <p-accordion>
+            <p-accordionTab *ngFor="let tab of tabs" [header]="tab.label" [selected]="selectedTab === tab.key"
+                (click)="selectTab(tab.key)">
+                <ng-container [ngSwitch]="tab.key">
+                    <div *ngSwitchCase="'fiche'">Invoices Content</div>
+                    <div *ngSwitchCase="'gestion'">Payments Content</div>
+                    <div *ngSwitchCase="'collaborateur'">Reports Content</div>
+                    <div *ngSwitchCase="'ressources'">Settings Content</div>
+                </ng-container>
+            </p-accordionTab>
+        </p-accordion>
+    </div>
+</div>
