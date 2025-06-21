@@ -1,0 +1,21 @@
+.config-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        border-radius: 8px;
+        background: var(--p-surface-100);
+
+        .unit {
+            padding: 6px 12px;
+            height: 35px;
+            background: var(--p-surface-0);
+            border-radius: 8px;
+        }
+    }
+}
