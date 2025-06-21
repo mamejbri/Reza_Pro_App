@@ -29,10 +29,44 @@ body {
     }
 }
 
+p-button.tiny {
+    .p-button {
+        padding: 8px 16px;
+        line-height: 16px;
+    }
+}
+
+.plain-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    line-height: 20px;
+    color: var(--p-surface-950);
+
+    &:hover {
+        color: var(--p-surface-800);
+    }
+}
+
 /* Input */
-.p-inputtext.p-component {
+.p-inputtext.p-component:not(.p-inputtext-sm) {
     font-size: 18px;
 }
+
+.p-inputtext.p-inputtext-sm {
+    background: var(--p-surface-0);
+    color: var(--p-surface-950);
+}
+
+p-datepicker.small .p-datepicker-input.p-component {
+    background: var(--p-surface-0);
+    color: var(--p-surface-950);
+    font-size: var(--p-inputtext-sm-font-size);
+    padding-block: var(--p-inputtext-sm-padding-y);
+    padding-inline: var(--p-inputtext-sm-padding-x);
+}
+
 
 /* Dialog */
 .p-dialog {

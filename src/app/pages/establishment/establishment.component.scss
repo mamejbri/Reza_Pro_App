@@ -2,18 +2,5 @@
     display: flex;
     gap: 1rem;
     margin-bottom: 1rem;
-}
-
-.tab-content {
-    padding: 1rem;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-}
-
-@media (max-width: 768px) {
-
-    .tab-buttons,
-    .tab-content {
-        display: none;
-    }
+    flex-wrap: wrap;
 }

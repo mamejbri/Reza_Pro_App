@@ -55,6 +55,7 @@ const MyPreset = definePreset(Aura, {
             },
             secondary: {
               color: '{surface.950}',
+              background: 'rgba(0, 0, 0, 0.03)',
               hover: {
                 color: '{surface.0}',
                 background: '{primary.500}'
@@ -87,6 +88,13 @@ const MyPreset = definePreset(Aura, {
             background: '{surface.100}',
             color: '{surface.900}',
             shadow: 'unset',
+            sm: {
+              fontSize: '14px',
+              padding: {
+                y: '6px',
+                x: '12px'
+              }
+            }
           },
         },
       },

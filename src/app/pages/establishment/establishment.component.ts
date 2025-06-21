@@ -1,11 +1,12 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, HostListener, Inject, PLATFORM_ID } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { AccordionModule } from 'primeng/accordion';
+import { FicheEtablissementComponent } from './fiche-etablissement/fiche-etablissement.component';
+import { GestionHoraireComponent } from "./gestion-horaire/gestion-horaire.component";
 
 @Component({
   selector: 'app-settings',
-  imports: [CommonModule, ButtonModule, AccordionModule],
+  imports: [CommonModule, ButtonModule, FicheEtablissementComponent, GestionHoraireComponent],
   templateUrl: './establishment.component.html',
   styleUrl: './establishment.component.scss'
 })
@@ -18,22 +19,8 @@ export class EstablishmentComponent {
   ];
 
   selectedTab = 'fiche';
-  isMobile = false;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) { }
-
-  ngOnInit() {
-    if (isPlatformBrowser(this.platformId)) {
-      this.checkIfMobile();
-      window.addEventListener('resize', this.checkIfMobile.bind(this));
-    }
-  }
-
-
-  @HostListener('window:resize')
-  checkIfMobile() {
-    this.isMobile = window.innerWidth <= 768;
-  }
+  constructor() { }
 
   selectTab(tabKey: string) {
     this.selectedTab = tabKey;
