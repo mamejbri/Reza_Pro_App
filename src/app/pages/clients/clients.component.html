@@ -1,1 +1,101 @@
-<p>clients works!</p>
+<div class="config-wrapper">
+    <div class="card">
+        <div class="flex flex-col gap-2">
+            <h3 class="text-xl font-medium">Gestion de la Relation Client (CRM)</h3>
+            <span class="text-base">Ici vous gérer vos gérer vos clients : Ajouter-modifier-supprimer</span>
+        </div>
+        <p-iconfield class="w-full max-w-[430px]">
+            <input pInputText [(ngModel)]="search" placeholder="Chercher un client par nom ou téléphone" class="w-full !bg-white" />
+            <p-inputicon class="pi pi-search" />
+        </p-iconfield>
+        <p-button label="Ajouter une nouveau client" severity="primary" size="small" class="tiny"
+            (click)="showResourceDialog('new')"></p-button>
+
+    </div>
+
+    <div class="card">
+        <div class="flex items-center gap-2">
+            <h3 class="text-xl font-medium">Clients</h3>
+            <span class="text-base font-light">102</span>
+        </div>
+        <div class="flex flex-col gap-3 w-full">
+            <div class="prestation-wrapper" *ngFor="let resource of resources">
+                <div class="text-wrapper">
+                    <span class="text-lg font-medium">{{ resource.name }}</span>
+                    <span class="underline font-normal">{{ resource.name }}</span>
+                    <span>-</span>
+                    <span class="underline font-normal">{{resource.name }}</span>
+                </div>
+                <div class="action-wrapper">
+                    <span (click)="showResourceDialog('edit')">Modifier</span>
+                    <span (click)="onDelete()">Supprimer</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-confirmdialog #cd>
+    <ng-template #headless let-message let-onAccept="onAccept" let-onReject="onReject">
+        <div class="flex flex-col p-4 rounded">
+            <span class="font-medium text-xl text-center block mb-2">Supprimer un client</span>
+            <span class="font-medium text-lg block mb-2 mt-6">Êtes-vous vouloir supprimer cette [nom.client] ?</span>
+            <p class="m-0">
+                Cette action est irréversible.
+            </p>
+            <div class="flex flex-col gap-2 mt-6">
+                <p-button label="Annuler la suppression" [outlined]="true" (onClick)="onReject()"
+                    styleClass="w-full"></p-button>
+                <p-button label="Supprimer" (onClick)="onAccept()" styleClass="w-full"></p-button>
+            </div>
+        </div>
+    </ng-template>
+</p-confirmdialog>
+
+<p-dialog [(visible)]="resourceDialogVisible" [modal]="true" dismissableMask="true">
+    <ng-template #headless>
+        <div class="flex flex-col p-4 rounded">
+            <span class="font-medium text-xl text-center block mb-2">
+                {{ newEntry ? 'Ajouter' : 'Modifier' }} un client
+            </span>
+            <div class="flex flex-col gap-4 mt-6">
+                <input type="text" pInputText placeholder="Nom & prénom" />
+                <div class="flex gap-4">
+                    <input type="tel" pInputText placeholder="Téléphone" />
+                    <input type="email" pInputText placeholder="E-mail" />
+                </div>
+                <div class="flex items-center gap-6 flex-wrap">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p-radiobutton name="typePerson" value="femme" [(ngModel)]="type" inputId="femme"
+                            class="flex" />
+                        <label for="femme">Femme</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <p-radiobutton name="typePerson" value="homme" [(ngModel)]="type" inputId="homme"
+                            class="flex" />
+                        <label for="homme">Homme</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <p-radiobutton name="typePerson" value="enfant" [(ngModel)]="type" inputId="enfant"
+                            class="flex" />
+                        <label for="enfant">Enfant</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <p-radiobutton name="typePerson" value="autre" [(ngModel)]="type" inputId="autre"
+                            class="flex" />
+                        <label for="autre">Autre</label>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <p-checkbox inputId="reserve" name="reserve" value="reserve" [(ngModel)]="reserve" class="flex" />
+                    <label for="reserve"> Empêcher ce client de prendre RDV en ligne</label>
+                </div>
+
+            </div>
+            <div class="flex flex-col gap-2 mt-6">
+                <p-button [label]="newEntry ? 'Ajouter' : 'Modifier'" (onClick)="closeDialog()" styleClass="w-full">
+                </p-button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
