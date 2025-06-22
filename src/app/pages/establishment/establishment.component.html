@@ -15,8 +15,12 @@
             <div *ngSwitchCase="'gestion'">
                 <app-gestion-horaire></app-gestion-horaire>
             </div>
-            <div *ngSwitchCase="'collaborateur'">Reports Content</div>
-            <div *ngSwitchCase="'ressources'">Settings Content</div>
+            <div *ngSwitchCase="'collaborateur'">
+                <app-collaborateur></app-collaborateur>
+            </div>
+            <div *ngSwitchCase="'ressources'">
+                <app-ressources></app-ressources>
+            </div>
         </ng-container>
     </div>
 </div>

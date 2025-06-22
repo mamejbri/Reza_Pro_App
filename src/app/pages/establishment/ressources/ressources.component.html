@@ -1,0 +1,63 @@
+<div class="config-wrapper">
+    <div class="card">
+        <div class="flex flex-col gap-2">
+            <h3 class="text-xl font-medium">Gestion des ressouces</h3>
+            <span class="text-base">Ici vous gérez vos ressources. Ajouter des ressources ( exp : Cabines / mobilités :
+                Quad-Moto-Buggy ...)</span>
+        </div>
+        <p-button label="Ajouter une ressource" severity="primary" size="small" class="tiny" icon="pi pi-user"
+            (click)="showResourceDialog('new')"></p-button>
+
+        <div class="flex flex-col gap-3 w-full">
+            <div class="prestation-wrapper" *ngFor="let resource of resources">
+                <div class="text-wrapper">
+                    <span class="text-lg font-medium">{{ resource.quantity }} x {{ resource.name }}</span>
+                </div>
+                <div class="action-wrapper">
+                    <span>Dupliquer</span>
+                    <span (click)="showResourceDialog('edit')">Modifier</span>
+                    <span (click)="onDelete()">Supprimer</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-confirmdialog #cd>
+    <ng-template #headless let-message let-onAccept="onAccept" let-onReject="onReject">
+        <div class="flex flex-col p-4 rounded">
+            <span class="font-medium text-xl text-center block mb-2">Supprimer une ressource</span>
+            <span class="font-medium text-lg block mb-2 mt-6">Êtes-vous vouloir supprimer cette [nom.ressource] ?</span>
+            <p class="m-0">
+                Cette action est irréversible. toute les prestations liées à cette [nom.ressource]
+                serrons invisible sur votre page Reza coté client.
+            </p>
+            <div class="flex flex-col gap-2 mt-6">
+                <p-button label="Annuler la suppression" [outlined]="true" (onClick)="onReject()"
+                    styleClass="w-full"></p-button>
+                <p-button label="Supprimer" (onClick)="onAccept()" styleClass="w-full"></p-button>
+            </div>
+        </div>
+    </ng-template>
+</p-confirmdialog>
+
+<p-dialog [(visible)]="resourceDialogVisible" [modal]="true" dismissableMask="true">
+    <ng-template #headless>
+        <div class="flex flex-col p-4 rounded">
+            <span class="font-medium text-xl text-center block mb-2">
+                {{ newEntry ? 'Ajouter' : 'Modifier' }} une resource
+            </span>
+            <div class="flex flex-col gap-4 mt-6">
+                <div class="flex gap-4">
+                    <input type="text" pInputText placeholder="Nom" />
+                    <input type="number" pInputText placeholder="Quantité" />
+                </div>
+                <input type="text" pInputText placeholder="Description" />
+            </div>
+            <div class="flex flex-col gap-2 mt-6">
+                <p-button [label]="newEntry ? 'Ajouter' : 'Modifier'" (onClick)="closeDialog()" styleClass="w-full">
+                </p-button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
