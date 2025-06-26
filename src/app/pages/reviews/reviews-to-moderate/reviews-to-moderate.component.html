@@ -1,0 +1,40 @@
+<div class="config-wrapper">
+    <div class="card">
+        <div class="flex flex-col gap-2">
+            <h3 class="text-xl font-medium">Gestion des avis</h3>
+            <span class="text-base">Ici vous gérer les avis de vos clients : avis à modérer, à refuser ...</span>
+        </div>
+    </div>
+    <div class="card">
+        <div class="flex flex-row gap-2 items-center">
+            <h3 class="text-xl font-medium">Avis à modérer</h3>
+            <span class="text-base font-light">{{reviews.length}}</span>
+        </div>
+
+        <div class="flex flex-col gap-3 w-full">
+            <div class="prestation-wrapper" *ngFor="let review of reviews">
+                <div class="flex gap-2 w-full flex-wrap py-3">
+                    <div class="text-wrapper flex items-center gap-2 grow">
+                        <span class="text-lg font-medium">{{ review.user }}</span>
+                        <span class="flex items-center gap-1">
+                            <ng-container *ngFor="let star of [1,2,3,4,5]; let i = index">
+                                <i class="pi pi-star-fill"
+                                    [ngStyle]="{ color: i < review.rating ? '#C53334' : '#7A7A7A' }"></i>
+                            </ng-container>
+                        </span>
+                        <span class="text-base">{{ review.date }}</span>
+                        <div class="action-wrapper">
+                            <span>Prestation lié à cet avis</span>
+                        </div>
+                    </div>
+                    <div class="action-wrapper">
+                        <p-button label="Refuser" severity="primary" variant="outlined" size="small"
+                            class="tiny"></p-button>
+                        <p-button label="Accepter" severity="primary" size="small" class="tiny"></p-button>
+                    </div>
+                </div>
+                <p class="text-base w-full py-3">{{ review.comment }}</p>
+            </div>
+        </div>
+    </div>
+</div>

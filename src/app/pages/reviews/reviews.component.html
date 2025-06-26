@@ -1,1 +1,26 @@
-<p>reviews works!</p>
+<div class="tab-container">
+    <!-- Tabs for Desktop -->
+    <div class="tab-buttons">
+        <p-button *ngFor="let tab of tabs" [label]="tab.label"
+            [severity]="selectedTab === tab.key ? 'primary' : 'secondary'" (click)="selectTab(tab.key)" size="small"
+            class="tab-button"></p-button>
+    </div>
+
+    <!-- Content for Desktop -->
+    <div class="tab-content">
+        <ng-container [ngSwitch]="selectedTab">
+            <ng-container *ngSwitchCase="'reviewsToModerate'">
+                <app-reviews-to-moderate></app-reviews-to-moderate>
+            </ng-container>
+            <ng-container *ngSwitchCase="'moderatedReviews'">
+                <app-moderated-reviews></app-moderated-reviews>
+            </ng-container>
+            <ng-container *ngSwitchCase="'rejectedReviews'">
+                <app-rejected-reviews></app-rejected-reviews>
+            </ng-container>
+            <ng-container *ngSwitchCase="'moderationRules'">
+                <app-moderation-rules></app-moderation-rules>
+            </ng-container>
+        </ng-container>
+    </div>
+</div>
