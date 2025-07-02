@@ -4,6 +4,8 @@
     gap: 12px;
     height: calc(100vh - 113px);
     width: 324px;
+    position: sticky;
+    top: 102px;
 
     .sidebar-wrapper {
         display: flex;

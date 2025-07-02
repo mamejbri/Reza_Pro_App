@@ -5,6 +5,9 @@
 
 header {
     margin: 11px 20px;
+    position: sticky;
+    top: 11px;
+    z-index: 3;
 }
 
 @media (max-width: 1024px) {
