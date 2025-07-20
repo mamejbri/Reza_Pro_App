@@ -1,1 +1,23 @@
-<p>Pending Reza works!</p>
+<div class="config-wrapper">
+    <div class="card">
+        <div class="prestation-wrapper w-full" *ngFor="let collaborator of collaborators">
+            <div class="text-wrapper">
+                <span class="text-lg font-semibold">Collaborateur :</span>
+                <span class="text-lg">{{ collaborator.name }}</span>
+                <span class="font-semibold">{{ collaborator.date }}</span>
+                <span class="font-semibold">{{ collaborator.time }}</span>
+                <span class="font-semibold">[{{ collaborator.duration }}min]</span>
+
+                <div class="action-wrapper">
+                    <span>Prestation</span>
+                    <span>Ressource</span>
+                </div>
+            </div>
+            <div class="action-wrapper">
+                <p-button type="button" label="Refuser" variant="outlined" severity="primary" size="small"
+                    class="tiny"></p-button>
+                <p-button type="button" label="Accepter" severity="primary" size="small" class="tiny" />
+            </div>
+        </div>
+    </div>
+</div>

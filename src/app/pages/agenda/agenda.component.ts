@@ -15,8 +15,8 @@ import { PendingRezaComponent } from './pending-reza/pending-reza.component';
 export class AgendaComponent {
   tabs = [
     { key: 'agenda', label: 'Agenda' },
-    { key: 'addReza', label: 'REZA en attente' },
-    { key: 'pendingReza', label: 'Ajouter une REZA' },
+    { key: 'pendingReza', label: 'REZA en attente' },
+    { key: 'addReza', label: 'Ajouter une REZA' },
   ];
 
   selectedTab = 'agenda';
