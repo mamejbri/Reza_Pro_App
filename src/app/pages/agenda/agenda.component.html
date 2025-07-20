@@ -1,1 +1,23 @@
-<p>agenda works!</p>
+<div class="tab-container">
+    <!-- Tabs for Desktop -->
+    <div class="tab-buttons">
+        <p-button *ngFor="let tab of tabs" [label]="tab.label"
+            [severity]="selectedTab === tab.key ? 'primary' : 'secondary'" (click)="selectTab(tab.key)" size="small"
+            class="tab-button"></p-button>
+    </div>
+
+    <!-- Content for Desktop -->
+    <div class="tab-content">
+        <ng-container [ngSwitch]="selectedTab">
+            <div *ngSwitchCase="'agenda'">
+                <app-agenda-main></app-agenda-main>
+            </div>
+            <div *ngSwitchCase="'addReza'">
+                <app-add-reza></app-add-reza>
+            </div>
+            <div *ngSwitchCase="'pendingReza'">
+                <app-pending-reza></app-pending-reza>
+            </div>
+        </ng-container>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+.calendar-row {
+    display: flex;
+    overflow-x: auto;
+
+    .calendar-column {
+        flex: 1;
+        padding: 0;
+    }
+}

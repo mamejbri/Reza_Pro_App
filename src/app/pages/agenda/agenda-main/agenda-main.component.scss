@@ -1,0 +1,37 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+
+    .switch-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        button {
+            font-size: 1rem;
+            font-weight: 400;
+
+            &.active {
+                color: var(--p-primary-500);
+                font-weight: 700;
+            }
+        }
+
+    }
+
+    .action-button {
+        background: #F7F7F7;
+        border: 1px solid #D9D9D9;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+}

@@ -11,16 +11,16 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 const MyPreset = definePreset(Aura, {
   semantic: {
     primary: {
-      50: '#F9D6D6',
-      100: '#F9D6D6',
-      200: '#F3ADAD',
-      300: '#ED8585',
-      400: '#E65C5C',
-      500: '#C53334',
-      600: '#A32B2C',
-      700: '#812224',
-      800: '#601A1C',
-      900: '#3E1113'
+      50: '#FFEADB',
+      100: '#FFD1B3',
+      200: '#FFB07A',
+      300: '#FF9651',
+      400: '#FA8639',
+      500: '#F3802F',
+      600: '#D86F2A',
+      700: '#B55C22',
+      800: '#934A1B',
+      900: '#6B3412'
     },
     slate: {
       0: '#FFFFFF',

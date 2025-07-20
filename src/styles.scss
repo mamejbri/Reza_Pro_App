@@ -73,3 +73,130 @@ p-datepicker.small .p-datepicker-input.p-component {
     width: 100%;
     max-width: 668px;
 }
+
+
+.calendar-column {
+    &:not(:first-child) {
+
+        .fc-timegrid-axis,
+        .fc-scrollgrid-shrink,
+        .fc-col-header-cell.fc-timegrid-axis,
+        .fc-timegrid-slot-label {
+            display: none;
+        }
+
+        .fc-timegrid-slots,
+        .fc-timegrid-cols {
+            border-left: none;
+        }
+    }
+
+    &:first-child {
+        .fc-timegrid-event-harness {
+            left: 20px !important;
+            width: calc(100% - 20px);
+        }
+    }
+}
+
+.fc {
+
+    .fc-timegrid-slot-label,
+    .fc-timegrid-slot-minor,
+    .fc-timegrid-col.fc-day,
+    .fc-col-header-cell.fc-day,
+    th.fc-timegrid-axis,
+    .fc-scrollgrid-section-header>th {
+        border: unset;
+    }
+
+    .fc-timegrid-col.fc-day-today {
+        background: transparent;
+    }
+
+    .fc-col-header-cell-cushion {
+        text-align: center;
+        background: var(--p-surface-100);
+        padding: 12px;
+        border-radius: 8px;
+        margin: 0 8px;
+        line-height: 20px;
+        width: calc(100% - 8px);
+        font-weight: 400;
+    }
+}
+
+.fc-day-today .fc-col-header-cell-cushion {
+    background: var(--p-primary-500);
+    color: #fff;
+}
+
+.fc-timegrid-event-harness {
+    left: 8px !important;
+    width: calc(100% - 8px);
+}
+
+.fc-timegrid-event .fc-event-main {
+    padding: 4px;
+}
+
+.fc-v-event {
+    border-radius: 8px;
+    background: var(--p-primary-500);
+    border-color: var(--p-primary-500);
+}
+
+.fc-theme-standard .fc-scrollgrid,
+.fc-scrollgrid-section-liquid>td {
+    border: unset;
+}
+
+.date-picker-dialog {
+    .p-dialog-content {
+        padding: 1rem;
+    }
+
+    .p-datepicker {
+        width: 100%;
+
+        .p-datepicker-panel {
+            padding: 0;
+            border: unset;
+
+            .p-button-sm.p-button-icon-only.p-button-rounded,
+            .p-datepicker-weekday {
+                width: 35px;
+                height: 35px;
+                border-radius: 35px;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #F7F7F7;
+                color: #000;
+            }
+
+            .p-datepicker-day {
+                width: 35px;
+                height: 35px;
+                border-radius: 35px;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                &:not(.p-datepicker-day-selected) {
+                    background: #D9D9D9;
+                    color: #fff;
+                }
+            }
+
+            .p-datepicker-select-year,
+            .p-datepicker-select-month {
+                font-size: 20px;
+                font-weight: 700;
+                color: #000;
+            }
+        }
+    }
+}

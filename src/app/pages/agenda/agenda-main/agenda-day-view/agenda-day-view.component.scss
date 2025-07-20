@@ -1,0 +1,27 @@
+.calendar-row {
+    display: flex;
+    overflow-x: auto;
+
+    .calendar-column {
+        flex: 1;
+        padding: 0;
+
+
+        &:first-child {
+            border-left: none;
+
+            .calendar-title {
+                margin-left: 74px;
+            }
+        }
+
+        .calendar-title {
+            text-align: center;
+            background: var(--p-surface-100);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 0 8px;
+            line-height: 20px;
+        }
+    }
+}

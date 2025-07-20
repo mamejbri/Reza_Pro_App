@@ -1,0 +1,6 @@
+<div class="calendar-row">
+    <div class="calendar-column" *ngFor="let collaborator of collaborators; let i = index">
+        <div class="calendar-title">{{ collaborator.name }}</div>
+        <full-calendar [options]="calendarOptionsList[i]"></full-calendar>
+    </div>
+</div>
