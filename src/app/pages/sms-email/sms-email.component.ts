@@ -7,5 +7,9 @@ import { Component } from '@angular/core';
   styleUrl: './sms-email.component.scss'
 })
 export class SmsEmailComponent {
+ ngOnInit(): void {
+    //this.loadCategories();
+      console.log('token in LS:', localStorage.getItem('token'));
 
+  }
 }

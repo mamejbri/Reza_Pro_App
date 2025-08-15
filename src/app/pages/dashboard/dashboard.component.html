@@ -1,17 +1,22 @@
 <div class="dashboard-wrapper">
     <div class="header-wrapper">
         <div class="title-wrapper">
-            <h3 class="text-2xl font-semibold">Bonjour Essayed !</h3>
+            <h3 class="text-2xl font-semibold">
+            Bonjour {{ responsablePrenom }} {{ responsableNom }} 
+            </h3>
+            <h2 class="text-2xl font-semibold">
+            {{ etablissementNom }}
+            </h2>            
             <span class="text-xl font-medium">Qu’est ce qu’on a aujourd’hui ?</span>
         </div>
         <div class="time-wrapper">
             <div class="icon-wrapper">
                 <i class="pi pi-clock"></i>
             </div>
-            <div class="text-wrapper">
-                <span class="text-base font-medium">Mer.4 juin 2025</span>
-                <span class="text-base font-medium">12:42</span>
-            </div>
+           <div class="text-wrapper">
+  <span class="text-base font-medium">{{ currentDateTime | date: 'EEE d MMM y' }}</span>
+  <span class="text-base font-medium">{{ currentDateTime | date: 'HH:mm:ss' }}</span>
+</div>
         </div>
     </div>
     <div class="cards-wrapper">

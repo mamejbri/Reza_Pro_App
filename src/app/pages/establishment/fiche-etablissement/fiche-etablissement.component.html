@@ -9,13 +9,36 @@
                 REZA.</span>
             <span class="text-base">Ce texte sera soumis à validation.</span>
         </div>
-        <div class="flex flex-col gap-2 w-full">
-            <textarea rows="6" cols="30" pTextarea></textarea>
-            <div class="flex justify-between flex-wrap gap-4">
-                <span><ng-container>0</ng-container> caractères / 2000</span>
-                <p-button label="Sauvgarder" severity="primary" size="small" class="tiny"></p-button>
-            </div>
+       <div class="flex flex-col gap-2 w-full">
+        <textarea
+            rows="6"
+            cols="30"
+            pTextarea
+            [(ngModel)]="description"
+            (ngModelChange)="onDescChange($event)"
+            [maxlength]="charLimit">
+        </textarea>
+
+        <div class="flex justify-between flex-wrap gap-4">
+            <span>
+            {{ description?.length || 0 }} caractères / {{ charLimit }}
+            <ng-container *ngIf="overLimit" class="text-red-500"> — trop long</ng-container>
+            </span>
+
+            <p-button
+            label="Sauvegarder"
+            severity="primary"
+            size="small"
+            class="tiny"
+            [disabled]="loading || overLimit"
+            (onClick)="saveDescription()">
+            </p-button>
         </div>
+
+        <small *ngIf="errorMsg" class="text-red-500">{{ errorMsg }}</small>
+        <small *ngIf="successMsg" class="text-green-600">{{ successMsg }}</small>
+        </div>
+
     </div>
     <div class="card">
         <div class="flex flex-col gap-3">

@@ -5,10 +5,10 @@ import { ButtonModule } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
-
+import { DropdownModule } from 'primeng/dropdown'; // 👈 add this
 @Component({
   selector: 'app-gestion-horaire',
-  imports: [CommonModule, FormsModule, ButtonModule, DatePicker, InputTextModule, RadioButtonModule],
+  imports: [CommonModule, FormsModule, ButtonModule, DatePicker, InputTextModule, RadioButtonModule,DropdownModule],
   templateUrl: './gestion-horaire.component.html',
   styleUrl: './gestion-horaire.component.scss'
 })
@@ -21,7 +21,21 @@ export class GestionHoraireComponent {
     { label: 'Ve', fullLabel: 'Vendredi', value: 'fri', selected: true, slots: [{ from: '09:00', to: '20:00' }] },
     { label: 'Sa', fullLabel: 'Samedi', value: 'sat', selected: true, slots: [{ from: '09:00', to: '20:00' }] },
     { label: 'Di', fullLabel: 'Dimanche', value: 'sun', selected: true, slots: [{ from: '09:00', to: '20:00' }] }
-  ];
+  ]
+  
+  
+  ;
+unitOptions = [
+  { label: 'Min', value: 'min' },
+  { label: 'Heure', value: 'hour' },
+  { label: 'Jour', value: 'day' },
+  { label: 'Mois', value: 'month' }
+];
+
+
+cancelValue: number = 0;
+selectedUnit: string = 'min';
+selectedUnit1: string = 'min';
 
   priseRdv: any[] = [];
   cancelRdv: any[] = [];

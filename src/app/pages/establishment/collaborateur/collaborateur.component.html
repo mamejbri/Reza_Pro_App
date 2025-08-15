@@ -1,65 +1,95 @@
 <div class="config-wrapper">
-    <div class="card">
-        <div class="flex flex-col gap-2">
-            <h3 class="text-xl font-medium">Gestion des collaborateurs</h3>
-            <span class="text-base">Ici vous gérez vos collaborateurs</span>
-        </div>
-        <p-button label="Ajouter un collaborateur" severity="primary" size="small" class="tiny" icon="pi pi-user"
-            (click)="showCollaboratorDialog('new')"></p-button>
-
-        <div class="flex flex-col gap-3 w-full">
-            <div class="prestation-wrapper" *ngFor="let collaborator of collaborators">
-                <div class="text-wrapper">
-                    <span class="text-lg font-medium">{{ collaborator.name }}</span>
-                </div>
-                <div class="action-wrapper">
-                    <span>Dupliquer</span>
-                    <span (click)="showCollaboratorDialog('edit')">Modifier</span>
-                    <span (click)="onDelete()">Supprimer</span>
-                </div>
-            </div>
-        </div>
+  <div class="card">
+    <div class="flex flex-col gap-2">
+      <h3 class="text-xl font-medium">Gestion des collaborateurs</h3>
+      <span class="text-base">Ici vous gérez vos collaborateurs</span>
     </div>
+
+    <p-button
+      label="Ajouter un collaborateur"
+      severity="primary"
+      size="small"
+      class="tiny"
+      icon="pi pi-user"
+      (onClick)="showCollaboratorDialog('new')"
+    ></p-button>
+
+    <!-- Loading & error -->
+    <div *ngIf="loading" class="mt-3 opacity-70">Chargement…</div>
+    <div *ngIf="!loading && errorMsg" class="mt-3 text-red-600">{{ errorMsg }}</div>
+
+    <!-- List -->
+    <div class="flex flex-col gap-3 w-full mt-4" *ngIf="!loading">
+      <div class="prestation-wrapper" *ngFor="let collaborator of collaborators">
+        <div class="text-wrapper">
+          <span class="text-lg font-medium">
+            {{ collaborator.prenom }} {{ collaborator.nom }}
+          </span>
+          <span class="opacity-70 text-sm ml-2">{{ collaborator.email }}</span>
+        </div>
+
+        <div class="action-wrapper">
+          <span (click)="showCollaboratorDialog('edit', collaborator)">Modifier</span>
+          <span (click)="onDelete(collaborator)">Supprimer</span>
+        </div>
+      </div>
+
+      <div *ngIf="collaborators?.length === 0" class="opacity-70">Aucun collaborateur pour le moment.</div>
+    </div>
+  </div>
 </div>
 
-<p-confirmdialog #cd>
-    <ng-template #headless let-message let-onAccept="onAccept" let-onReject="onReject">
-        <div class="flex flex-col p-4 rounded">
-            <span class="font-medium text-xl text-center block mb-2">Supprimer un collaborateur </span>
-            <span class="font-medium text-lg block mb-2 mt-6">Êtes-vous vouloir supprimer ce [nom.collaborateur]
-                ?</span>
-            <p class="m-0">
-                Cette action est irréversible. toute les prestations liées à ce [nom.collaborateur]
-                serrons invisible sur votre page Reza coté client.
-            </p>
-            <div class="flex flex-col gap-2 mt-6">
-                <p-button label="Annuler la suppression" [outlined]="true" (onClick)="onReject()"
-                    styleClass="w-full"></p-button>
-                <p-button label="Supprimer" (onClick)="onAccept()" styleClass="w-full"></p-button>
-            </div>
-        </div>
-    </ng-template>
+<!-- Confirm dialog (programmatic) -->
+<p-confirmdialog>
+  <ng-template pTemplate="headless" let-onAccept="onAccept" let-onReject="onReject">
+    <div class="flex flex-col p-4 rounded">
+      <span class="font-medium text-xl text-center block mb-2">Supprimer un collaborateur</span>
+      <span class="font-medium text-lg block mb-2 mt-6">
+        Êtes-vous sûr de vouloir supprimer
+        <b>{{ toDelete?.prenom || 'ce collaborateur' }}</b> ?
+      </span>
+      <p class="m-0">
+        Cette action est irréversible. Toutes les prestations liées seront affectées.
+      </p>
+      <div class="flex flex-col gap-2 mt-6">
+        <p-button label="Annuler" [outlined]="true" (onClick)="onReject()" styleClass="w-full"></p-button>
+        <p-button label="Supprimer" (onClick)="onAccept()" styleClass="w-full"></p-button>
+      </div>
+    </div>
+  </ng-template>
 </p-confirmdialog>
 
+<!-- Create/Edit dialog -->
 <p-dialog [(visible)]="collaboratorDialogVisible" [modal]="true" dismissableMask="true">
-    <ng-template #headless>
-        <div class="flex flex-col p-4 rounded">
-            <span class="font-medium text-xl text-center block mb-2">
-                {{ newEntry ? 'Ajouter' : 'Modifier' }} un collaborateur
-            </span>
-            <div class="flex flex-col gap-4 mt-6">
-                <input type="text" pInputText placeholder="Nom & prenom" />
-                <input type="email" pInputText placeholder="E-mail " />
-                <div class="flex items-center gap-2">
-                    <p-radiobutton name="notification" value="active" [(ngModel)]="notificationActive" inputId="notif"
-                        class="flex" />
-                    <label for="notif">Activer les notifications RDV pour ce collabocollaborateur</label>
-                </div>
-            </div>
-            <div class="flex flex-col gap-2 mt-6">
-                <p-button [label]="newEntry ? 'Ajouter' : 'Modifier'" (onClick)="closeDialog()" styleClass="w-full">
-                </p-button>
-            </div>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col p-4 rounded">
+      <span class="font-medium text-xl text-center block mb-2">
+        {{ newEntry ? 'Ajouter' : 'Modifier' }} un collaborateur
+      </span>
+
+      <div class="flex flex-col gap-4 mt-6">
+        <input type="text" pInputText placeholder="Prénom" [(ngModel)]="prenom" />
+        <input type="text" pInputText placeholder="Nom" [(ngModel)]="nom" />
+        <input type="email" pInputText placeholder="E-mail" [(ngModel)]="email" />
+
+        <!-- simpler boolean with checkbox -->
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            inputId="notif"
+            [(ngModel)]="notification"
+            [binary]="true"
+          ></p-checkbox>
+          <label for="notif">Activer les notifications RDV pour ce collaborateur</label>
         </div>
-    </ng-template>
+      </div>
+
+      <div class="flex flex-col gap-2 mt-6">
+        <p-button
+          [label]="newEntry ? 'Ajouter' : 'Modifier'"
+          (onClick)="closeDialog()"
+          styleClass="w-full"
+        ></p-button>
+      </div>
+    </div>
+  </ng-template>
 </p-dialog>

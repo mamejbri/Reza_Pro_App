@@ -19,8 +19,9 @@
         </div>
 
         <div class="button-wrapper">
-            <p-button type="button" label="Se connecter" severity="primary" size="large" routerLink="/dashboard"
-                styleClass="w-full"></p-button>
+          <p-button type="button" label="Se connecter" severity="primary" size="large"
+          (click)="onLogin()" styleClass="w-full"></p-button>
+
             <p-button type="button" label="Rejoindre REZA" variant="outlined" severity="primary" size="large"
                 routerLink="/signup" styleClass="w-full" />
         </div>

@@ -43,8 +43,8 @@ export class AgendaMainComponent {
         {
             name: 'Naceur',
             events: [
-                { title: 'Cil à cil', start: '2025-07-19T08:30:00', end: '2025-07-19T09:30:00' },
-                { title: 'Volume russe', start: '2025-07-27T13:00:00', end: '2025-07-27T16:00:00' },
+                { title: 'Cil à cil', start: '2025-08-15T08:30:00', end: '2025-08-15T09:30:00' },
+                { title: 'Volume russe', start: '2025-08-15T13:00:00', end: '2025-08-15T16:00:00' },
             ],
         },
         {

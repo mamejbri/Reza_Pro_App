@@ -9,6 +9,6 @@
 
     <p-button [severity]="selected === 'invoices' ? 'primary' : 'secondary'" label="Paiement et factures"
         (click)="navigate('invoices')" size="large" styleClass="w-full left-aligned"></p-button>
-    <p-button severity="primary" label="Se déconnecter" (click)="navigate('login')" size="large"
+    <p-button severity="primary" label="Se déconnecter" (click)="logout()" size="large"
         styleClass="w-full"></p-button>
 </div>

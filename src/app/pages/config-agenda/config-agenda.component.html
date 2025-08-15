@@ -1,198 +1,223 @@
 <div class="config-wrapper">
-    <p-button label="Ajouter une catégorie de présentations" severity="primary" size="small"></p-button>
-    <div class="card">
-        <h3 class="text-xl font-medium">Gestion des catégories et des prestation</h3>
-        <span class="text-base">Ici vous gérer vos catégories et prestation</span>
-        <p-button label="Ajouter une nouvelle catégorie" severity="primary" size="small"
-            (click)="showCategoryDialog('new')"></p-button>
-    </div>
 
-    <div class="card" *ngFor="let category of categories">
-        <div class="title-wrapper w-full">
-            <h4 class="text-xl font-medium">{{ category.name }}</h4>
-            <div class="action-wrapper">
-                <span (click)="showPrestationDialog('new')">Ajouter une prestation</span>
-                <span (click)="showCategoryDialog('edit')">Modifier la catégorie</span>
-                <span (click)="onDelete()">Supprimer la catégorie</span>
-            </div>
-        </div>
+  <!-- Top actions -->
+  <p-button
+    label="Ajouter une catégorie de prestations"
+    severity="primary"
+    size="small"
+    (onClick)="showCategoryDialog('new')">
+  </p-button>
 
-        <div class="prestation-wrapper w-full" *ngFor="let prestation of category.prestations">
-            <div class="text-wrapper">
-                <span class="text-lg font-medium">{{ prestation.name }}</span>
-                <span class="text-lg">{{ prestation.duration }} . {{ prestation.price }} Dh</span>
-            </div>
-            <div class="action-wrapper">
-                <span>Dupliquer</span>
-                <span (click)="showPrestationDialog('edit')">Modifier</span>
-                <span (click)="onDelete()">Supprimer</span>
-            </div>
-        </div>
+  <!-- Intro card -->
+  <div class="card mt-4">
+    <h3 class="text-xl font-medium">Gestion des catégories et des prestations</h3>
+    <span class="text-base">Ici vous gérez vos catégories et prestations.</span>
+    <p-button
+      class="mt-3"
+      label="Ajouter une nouvelle catégorie"
+      severity="primary"
+      size="small"
+      (onClick)="showCategoryDialog('new')">
+    </p-button>
+  </div>
+
+  <!-- Loading / error / empty states -->
+  <div *ngIf="loading" class="mt-3 text-sm opacity-80">Chargement…</div>
+  <div *ngIf="!loading && errorMsg" class="mt-3 text-sm text-red-600">{{ errorMsg }}</div>
+  <div *ngIf="!loading && !errorMsg && categories?.length === 0" class="mt-3 text-sm opacity-80">
+    Aucune catégorie pour le moment. Cliquez sur “Ajouter une nouvelle catégorie”.
+  </div>
+
+  <!-- Categories list (from backend) -->
+  <div class="card mt-4" *ngFor="let category of categories">
+    <div class="title-wrapper w-full">
+      <h4 class="text-xl font-medium">{{ category.nom }}</h4>
+      <div class="text-sm opacity-80" *ngIf="category.description">{{ category.description }}</div>
+
+      <div class="action-wrapper mt-2 flex gap-4 text-sm underline cursor-pointer">
+        <span (click)="selectedCategorieId = category.id; showPrestationDialog('new')">Ajouter une prestation</span>
+        <span (click)="showCategoryDialog('edit', category)">Modifier la catégorie</span>
+        <span (click)="onDelete()">Supprimer la catégorie</span>
+      </div>
     </div>
+  </div>
 </div>
 
+<!-- Delete confirm dialog -->
 <p-confirmdialog #cd>
-    <ng-template #headless let-message let-onAccept="onAccept" let-onReject="onReject">
-        <div class="flex flex-col p-4 rounded">
-            <span class="font-medium text-xl text-center block mb-2">Supprimer une catégorie </span>
-            <span class="font-medium text-lg block mb-2 mt-6">Êtes-vous vouloir supprimer cette [nom.catégorie] ?</span>
-            <p class="m-0">
-                Cette action est irréversible. toute les prestations liées à cette [nom.catégorie] serrons supprimés.
-            </p>
-            <div class="flex flex-col gap-2 mt-6">
-                <p-button label="Annuler la suppression" [outlined]="true" (onClick)="onReject()"
-                    styleClass="w-full"></p-button>
-                <p-button label="Supprimer" (onClick)="onAccept()" styleClass="w-full"></p-button>
-            </div>
-        </div>
-    </ng-template>
+  <ng-template #headless let-message let-onAccept="onAccept" let-onReject="onReject">
+    <div class="flex flex-col p-4 rounded">
+      <span class="font-medium text-xl text-center block mb-2">Supprimer une catégorie</span>
+      <span class="font-medium text-lg block mb-2 mt-6">
+        Êtes-vous sûr de vouloir supprimer cette catégorie ?
+      </span>
+      <p class="m-0">
+        Cette action est irréversible. Toutes les prestations liées seront supprimées.
+      </p>
+      <div class="flex flex-col gap-2 mt-6">
+        <p-button label="Annuler la suppression" [outlined]="true" (onClick)="onReject()" styleClass="w-full"></p-button>
+        <p-button label="Supprimer" (onClick)="onAccept()" styleClass="w-full"></p-button>
+      </div>
+    </div>
+  </ng-template>
 </p-confirmdialog>
 
+<!-- Category dialog -->
 <p-dialog [(visible)]="categoryDialogVisible" [modal]="true" dismissableMask="true">
-    <ng-template #headless>
-        <div class="flex flex-col p-4 rounded">
-            <span class="font-medium text-xl text-center block mb-2">
-                {{ newEntry ? 'Ajouter une catégorie' : 'Modifier une catégorie' }}
-            </span>
-            <div class="flex flex-col gap-4 mt-6">
-                <input type="text" pInputText placeholder="Nom" />
-                <input type="text" pInputText placeholder="Description " />
-            </div>
-            <div class="flex flex-col gap-2 mt-6">
-                <p-button [label]="newEntry ? 'Ajouter' : 'Modifier'" (onClick)="closeDialog()" styleClass="w-full">
-                </p-button>
-            </div>
-        </div>
-    </ng-template>
+  <ng-template #headless>
+    <div class="flex flex-col p-4 rounded">
+      <span class="font-medium text-xl text-center block mb-2">
+        {{ newEntry ? 'Ajouter une catégorie' : 'Modifier une catégorie' }}
+      </span>
+
+      <div class="flex flex-col gap-4 mt-6">
+        <input type="text" pInputText [(ngModel)]="nom" placeholder="Nom" />
+        <input type="text" pInputText [(ngModel)]="description" placeholder="Description" />
+      </div>
+
+      <div class="flex flex-col gap-2 mt-6">
+        <p-button
+          [label]="newEntry ? 'Ajouter' : 'Modifier'"
+          (onClick)="closeDialog()"
+          styleClass="w-full">
+        </p-button>
+      </div>
+    </div>
+  </ng-template>
 </p-dialog>
 
+<!-- Prestation dialog -->
 <p-dialog [(visible)]="prestationDialogVisible" [modal]="true" dismissableMask="true">
-    <ng-template #headless>
-        <div class="flex flex-col p-4 rounded">
-            <span class="font-medium text-xl text-center block mb-2">
-                {{ newEntry ? 'Ajouter une prestation' : 'Modifier une prestation' }}
-            </span>
-            <div class="flex flex-col gap-5 mt-6 dialog-form-wrapper">
-                <input type="text" pInputText placeholder="Nom" />
-                <input type="text" pInputText placeholder="Description " />
-                <div class="flex flex-col gap-2">
-                    <p class="text-base font-medium">Visibilité</p>
-                    <div class="flex flex-wrap gap-4 px-4">
-                        <div class="flex items-center gap-2">
-                            <p-radioButton name="type" value="reservante" [(ngModel)]="type" inputId="r1"
-                                class="flex" />
-                            <label for="r1" class="text-base">Prestation réservante</label>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <p-radioButton name="type" value="affichee" [(ngModel)]="type" inputId="r2" class="flex" />
-                            <label for="r2" class="text-base">Affichée mais non réservante</label>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <p-radioButton name="type" value="masquee" [(ngModel)]="type" inputId="r3" class="flex" />
-                            <label for="r3" class="text-base">Masquée sur la page réza</label>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-2">
-                    <p class="text-base font-medium">Prix TTC</p>
-                    <div class="flex flex-wrap gap-4 px-4 justify-between">
-                        <div class="flex items-center gap-2">
-                            <label for="prix" class="text-base">Prix</label>
-                            <input type="text" pInputText id="prix" class="w-24" />
-                            <span class="text-base">Dh</span>
-                        </div>
-                        <div class="flex gap-4 items-center flex-wrap">
-                            <div class="flex items-center gap-2">
-                                <label for="from" class="text-base">Ou à partir de</label>
-                                <input type="text" pInputText id="from" class="w-24" />
-                                <span class="text-base">Dh</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <label for="to" class="text-base">Jusqu’à</label>
-                                <input type="text" pInputText id="to" class="w-24" />
-                                <span class="text-base">Dh</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <p-radioButton name="type" value="devis" [(ngModel)]="type" inputId="r1" class="flex" />
-                        <label for="r1" class="text-base">Sur devis</label>
-                    </div>
-                </div>
-                <div class="flex flex-wrap gap-4 justify-between">
-                    <div class="flex items-center gap-2">
-                        <label for="duree" class="text-base font-medium">Durée</label>
-                        <input type="text" pInputText id="duree" class="w-24" />
-                        <span class="text-base">min.</span>
-                    </div>
-                </div>
-                <div class="flex flex-wrap gap-6">
-                    <div class="flex gap-2">
-                        <label class="text-base font-medium">Collaborateur</label>
-                        <div class="flex flex-col gap-2">
-                            <div *ngFor="let collaborator of collaborators"
-                                class="flex items-center gap-2 checkbox-wrapper">
-                                <p-checkbox [inputId]="collaborator.key" name="group" [value]="collaborator"
-                                    [(ngModel)]="selectedCollaborators" class="flex" />
-                                <label [for]="collaborator.key"> {{ collaborator.name }} </label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <label class="text-base font-medium">Ressources</label>
-                        <div class="flex flex-col gap-2">
-                            <div *ngFor="let resource of resources" class="flex items-center gap-2 checkbox-wrapper">
-                                <p-checkbox [inputId]="resource.key" name="group" [value]="resource"
-                                    [(ngModel)]="selectedResources" class="flex" />
-                                <label [for]="resource.key"> {{ resource.name }} </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-4 px-4">
-                    <div class="flex items-center gap-2">
-                        <p-checkbox [(ngModel)]="multipleCollaboratorsChecked" [binary]="true"
-                            inputId="multipleCollaborators" class="flex" />
-                        <label for="multipleCollaborators" class="text-base font-medium">Plusieurs collaborateurs en
-                            même temps</label>
-                    </div>
-                    <div class="flex flex-col gap-2" *ngIf="multipleCollaboratorsChecked === true">
-                        <label for="nbrCollaborators" class="text-base">Nombre de collaborateurs requises</label>
-                        <div class="flex items-center gap-2">
-                            <input type="text" pInputText id="nbrCollaborators" class="w-24" />
-                            <span class="text-base">4 max</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-4 px-4">
-                    <div class="flex items-center gap-2">
-                        <p-checkbox [(ngModel)]="multipleResourcesChecked" [binary]="true" inputId="multipleResources"
-                            class="flex" />
-                        <label for="multipleResources" class="text-base font-medium">Plusieurs ressources en même
-                            temps</label>
-                    </div>
-                    <ng-container *ngIf="multipleResourcesChecked === true">
-                        <div class="flex flex-col gap-2">
-                            <label for="quantityResource1" class="text-base">Quantité de ressources 1 requises</label>
-                            <div class="flex items-center gap-2">
-                                <input type="text" pInputText id="quantityResource1" class="w-24" />
-                                <span class="text-base">20 max</span>
-                            </div>
-                        </div>
-                        <div class="flex flex-col gap-2">
-                            <label for="quantityResource2" class="text-base">Quantité de ressources 2 requises</label>
-                            <div class="flex items-center gap-2">
-                                <input type="text" pInputText id="quantityResource2" class="w-24" />
-                                <span class="text-base">3 max</span>
-                            </div>
-                        </div>
-                    </ng-container>
-                </div>
-            </div>
-            <div class="flex flex-col gap-2 mt-6">
-                <p-button [label]="newEntry ? 'Ajouter' : 'Modifier'" (onClick)="closeDialog()" styleClass="w-full">
-                </p-button>
-            </div>
+  <ng-template #headless>
+    <div class="flex flex-col p-4 rounded">
+      <span class="font-medium text-xl text-center block mb-2">
+        {{ newEntry ? 'Ajouter une prestation' : 'Modifier une prestation' }}
+      </span>
+
+      <div class="flex flex-col gap-5 mt-6 dialog-form-wrapper">
+
+        <!-- Nom / Description -->
+        <input type="text" pInputText placeholder="Nom" [(ngModel)]="p_nom" />
+        <input type="text" pInputText placeholder="Description" [(ngModel)]="p_description" />
+
+        <!-- Catégorie -->
+        <div class="flex flex-col gap-2">
+          <p class="text-base font-medium">Catégorie</p>
+          <select class="p-inputtext" [(ngModel)]="selectedCategorieId">
+            <option [ngValue]="undefined">— Sélectionner —</option>
+            <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nom }}</option>
+          </select>
         </div>
-    </ng-template>
+
+        <!-- Visibilité -->
+        <div class="flex flex-col gap-2">
+          <p class="text-base font-medium">Visibilité</p>
+          <div class="flex flex-wrap gap-4 px-4">
+            <div class="flex items-center gap-2">
+              <p-radioButton name="vis" value="reservante" [(ngModel)]="visibilityType" inputId="vis1" class="flex" />
+              <label for="vis1" class="text-base">Prestation réservante</label>
+            </div>
+            <div class="flex items-center gap-2">
+              <p-radioButton name="vis" value="affichee" [(ngModel)]="visibilityType" inputId="vis2" class="flex" />
+              <label for="vis2" class="text-base">Affichée mais non réservante</label>
+            </div>
+            <div class="flex items-center gap-2">
+              <p-radioButton name="vis" value="masquee" [(ngModel)]="visibilityType" inputId="vis3" class="flex" />
+              <label for="vis3" class="text-base">Masquée sur la page Réza</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prix -->
+        <div class="flex flex-col gap-2">
+          <p class="text-base font-medium">Prix TTC</p>
+
+          <div class="flex items-center gap-3 px-1">
+            <p-radioButton name="prix" value="fixe" [(ngModel)]="priceMode" inputId="pm1" />
+            <label for="pm1">Fixe</label>
+
+            <p-radioButton name="prix" value="range" [(ngModel)]="priceMode" inputId="pm2" />
+            <label for="pm2">Plage</label>
+
+            <p-radioButton name="prix" value="devis" [(ngModel)]="priceMode" inputId="pm3" />
+            <label for="pm3">Sur devis</label>
+          </div>
+
+          <div class="flex flex-wrap gap-4 px-4 justify-between" *ngIf="priceMode === 'fixe'">
+            <div class="flex items-center gap-2">
+              <label class="text-base">Prix</label>
+              <input type="number" pInputText class="w-24" [(ngModel)]="prixFixe" />
+              <span class="text-base">Dh</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 px-4 justify-between" *ngIf="priceMode === 'range'">
+            <div class="flex items-center gap-2">
+              <label class="text-base">À partir de</label>
+              <input type="number" pInputText class="w-24" [(ngModel)]="prixMin" />
+              <span class="text-base">Dh</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-base">Jusqu’à</label>
+              <input type="number" pInputText class="w-24" [(ngModel)]="prixMax" />
+              <span class="text-base">Dh</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Durées -->
+        <div class="flex flex-wrap gap-4 justify-between">
+          <div class="flex items-center gap-2">
+            <label class="text-base font-medium">Durée</label>
+            <input type="number" pInputText class="w-24" [(ngModel)]="durationMinutes" />
+            <span class="text-base">min.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-base font-medium">Temps préparation</label>
+            <input type="number" pInputText class="w-24" [(ngModel)]="preparationTimeMinutes" />
+            <span class="text-base">min.</span>
+          </div>
+        </div>
+
+        <!-- Affectations -->
+        <div class="flex flex-wrap gap-6">
+          <div class="flex gap-2">
+            <label class="text-base font-medium">Collaborateurs</label>
+            <div class="flex flex-col gap-2">
+              <div *ngFor="let collaborator of collaborators" class="flex items-center gap-2">
+                <p-checkbox
+                  [inputId]="'collab-' + collaborator.id"
+                  name="collaborateurs"
+                  [value]="collaborator.id"
+                  [(ngModel)]="selectedCollaborators">
+                </p-checkbox>
+                <label [for]="'collab-' + collaborator.id">{{ collaborator.name }}</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <label class="text-base font-medium">Ressources</label>
+            <div class="flex flex-col gap-2">
+              <div *ngFor="let resource of resources" class="flex items-center gap-2">
+                <p-checkbox
+                  [inputId]="'res-' + resource.id"
+                  name="ressources"
+                  [value]="resource.id"
+                  [(ngModel)]="selectedResources">
+                </p-checkbox>
+                <label [for]="'res-' + resource.id">{{ resource.name }}</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="flex flex-col gap-2 mt-6">
+        <p-button [label]="newEntry ? 'Ajouter' : 'Modifier'" (onClick)="savePrestation()" styleClass="w-full">
+        </p-button>
+      </div>
+    </div>
+  </ng-template>
 </p-dialog>

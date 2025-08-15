@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
@@ -8,47 +8,114 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { CheckboxModule } from 'primeng/checkbox';
+import { PaginatorModule } from 'primeng/paginator'; // ✅ ADD THIS
+import {
+  RessourceDTO,
+  CreateRessourceRequest,
+  UpdateRessourceRequest,
+  RessourceService
+} from '../../../service/ressource.service';
 
 @Component({
   selector: 'app-ressources',
-  imports: [CommonModule, FormsModule, ConfirmDialog, Dialog, ButtonModule, InputTextModule, RadioButtonModule, CheckboxModule],
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    ConfirmDialog,
+    Dialog,
+    ButtonModule,
+    InputTextModule,
+    RadioButtonModule,
+    CheckboxModule,
+    PaginatorModule
+  ],
   providers: [ConfirmationService],
   templateUrl: './ressources.component.html',
   styleUrl: './ressources.component.scss'
 })
-export class RessourcesComponent {
-  resourceDialogVisible: boolean = false;
-  notificationActive: boolean = false;
-  newEntry: boolean = false;
+export class RessourcesComponent implements OnInit {
+  resourceDialogVisible = false;
+  newEntry = false;
 
-  resources: any[] = [
-    { name: 'Resource 1', quantity: 1, key: 'Resource 1' },
-    { name: 'Resource 2', quantity: 4, key: 'Resource 2' },
-    { name: 'Resource 3', quantity: 3, key: 'Resource 3' },
-    { name: 'Resource 4', quantity: 1, key: 'Resource 4' },
-  ];
+  resources: RessourceDTO[] = [];
+  currentResource: CreateRessourceRequest | UpdateRessourceRequest = { nom: '', quantite: 0, description: '' };
 
-  constructor(private confirmationService: ConfirmationService) { }
+  // Pagination
+  totalElements = 0;
+  page = 0;
+  size = 10;
 
-  onDelete() {
-    this.confirmationService.confirm({
-      accept: () => {
-        console.log('deleted');
+  constructor(
+    private confirmationService: ConfirmationService,
+    private ressourceService: RessourceService
+  ) {}
+
+  ngOnInit() {
+    this.loadResources();
+  }
+
+  loadResources() {
+    this.ressourceService.list(this.page, this.size, 'id,desc').subscribe({
+      next: (data) => {
+        this.resources = data.content;
+        this.totalElements = data.totalElements;
       },
-      reject: () => {
-        console.log('cancelled');
-      },
+      error: (err) => console.error(err)
     });
   }
 
-  showResourceDialog(type: string) {
+  onPageChange(event: any) {
+    this.page = event.page;
+    this.size = event.rows;
+    this.loadResources();
+  }
+
+  showResourceDialog(type: 'new' | 'edit', resource?: RessourceDTO) {
     this.resourceDialogVisible = true;
     if (type === 'new') {
       this.newEntry = true;
+      this.currentResource = { nom: '', quantite: 0, description: '' };
     } else {
       this.newEntry = false;
+      this.currentResource = { ...resource! };
     }
   }
+
+  saveResource() {
+  if (this.newEntry) {
+    this.ressourceService.create(this.currentResource as CreateRessourceRequest).subscribe({
+      next: () => {
+        this.loadResources();
+        this.closeDialog();
+      },
+      error: (err) => console.error(err)
+    });
+  } else {
+    const id = (this.currentResource as RessourceDTO).id;
+    if (id == null) return; // ✅ check for undefined/null
+    this.ressourceService.update(id, this.currentResource as UpdateRessourceRequest).subscribe({
+      next: () => {
+        this.loadResources();
+        this.closeDialog();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+}
+
+onDelete(resource: RessourceDTO) {
+  this.confirmationService.confirm({
+    accept: () => {
+      if (resource.id == null) return; // ✅ number now
+      this.ressourceService.delete(resource.id).subscribe({
+        next: () => this.loadResources(),
+        error: (err) => console.error(err)
+      });
+    }
+  });
+}
+
 
   closeDialog() {
     this.resourceDialogVisible = false;
