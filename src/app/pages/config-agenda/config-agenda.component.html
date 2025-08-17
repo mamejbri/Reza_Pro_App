@@ -1,17 +1,10 @@
-<div class="config-wrapper p-4 space-y-6">
-
-  <!-- Top actions -->
-  <p-button
-    label="Ajouter une catégorie de prestations"
-    severity="primary"
-    size="small"
-    (onClick)="showCategoryDialog('new')">
-  </p-button>
-
+<div class="config-wrapper">
   <!-- Intro card -->
-  <div class="card mt-4 p-6 rounded-xl shadow-sm">
+  <div class="card">
     <h3 class="text-xl font-medium">Gestion des catégories et des prestations</h3>
-    <span class="text-base">Ici vous gérez vos catégories et prestations.</span>
+    <p-button label="Ajouter une catégorie de prestations" severity="primary" size="small" class="tiny"
+      (onClick)="showCategoryDialog('new')">
+    </p-button>
   </div>
 
   <!-- Loading / error / empty states -->
@@ -22,7 +15,7 @@
   </div>
 
   <!-- Categories list (with prestations) -->
-  <div class="card mt-4 p-5 rounded-xl shadow-sm" *ngFor="let category of categories">
+  <div class="card" *ngFor="let category of categories">
     <div class="w-full">
 
       <!-- Title + actions (all as spans on the SAME row) -->
@@ -37,9 +30,8 @@
       </div>
 
       <!-- Prestations list -->
-      <div class="space-y-3 mt-4">
-        <div
-          *ngFor="let p of category.prestations"
+      <div class="gap-3 mt-4">
+        <div *ngFor="let p of category.prestations"
           class="bg-white rounded-lg shadow-sm p-4 flex justify-between items-center">
 
           <div class="text-lg">
@@ -81,10 +73,7 @@
       </div>
 
       <div class="flex flex-col gap-2 mt-6">
-        <p-button
-          [label]="newEntry ? 'Ajouter' : 'Modifier'"
-          (onClick)="saveCategoryAndClose()"
-          styleClass="w-full">
+        <p-button [label]="newEntry ? 'Ajouter' : 'Modifier'" (onClick)="saveCategoryAndClose()" styleClass="w-full">
         </p-button>
       </div>
     </div>
@@ -189,10 +178,7 @@
             <label class="text-base font-medium">Collaborateurs</label>
             <div class="flex flex-col gap-2">
               <div *ngFor="let collaborator of collaborators" class="flex items-center gap-2">
-                <p-checkbox
-                  [inputId]="'collab-' + collaborator.id"
-                  name="collaborateurs"
-                  [value]="collaborator.id"
+                <p-checkbox [inputId]="'collab-' + collaborator.id" name="collaborateurs" [value]="collaborator.id"
                   [(ngModel)]="selectedCollaborators">
                 </p-checkbox>
                 <label [for]="'collab-' + collaborator.id">{{ collaborator.name }}</label>
@@ -204,10 +190,7 @@
             <label class="text-base font-medium">Ressources</label>
             <div class="flex flex-col gap-2">
               <div *ngFor="let resource of resources" class="flex items-center gap-2">
-                <p-checkbox
-                  [inputId]="'res-' + resource.id"
-                  name="ressources"
-                  [value]="resource.id"
+                <p-checkbox [inputId]="'res-' + resource.id" name="ressources" [value]="resource.id"
                   [(ngModel)]="selectedResources">
                 </p-checkbox>
                 <label [for]="'res-' + resource.id">{{ resource.name }}</label>
