@@ -23,8 +23,9 @@
                                 [timeOnly]="true" />
                             <p-datepicker inputId="calendar-timeonly" class="w-[66px] small" [(ngModel)]="slot.to"
                                 [timeOnly]="true" />
-                            <span *ngIf="i === 0" class="text-sm cursor-pointer ml-2" (click)="addTimeSlot(day)">
-                                Ajouter une plage d’ouverture
+                            <span *ngIf="i === 0" class="text-sm cursor-pointer ml-2 font-semibold"
+                                (click)="addTimeSlot(day)">
+                                +
                             </span>
                         </div>
                     </ng-container>
@@ -33,11 +34,13 @@
         </ng-container>
 
         <div class="flex items-start flex-wrap gap-3">
-            <div class="flex items-center gap-4 font-semibold mt-1.5">Durée des créneau par défaut</div>
+            <div class="flex items-center gap-4 font-semibold mt-1.5">Durée d’affichage des créneaux </div>
             <div class="flex flex-col gap-2">
                 <div class="flex items-center flex-wrap gap-2">
                     <input pInputText type="number" pSize="small" class="w-[64px]" />
-                    <span class="unit text-sm">Min</span>
+                    <p-select [options]="unitOptions" [(ngModel)]="selectedUnit" optionLabel="label" optionValue="value"
+                        size="small" appendTo="body" dropdownIcon="null">
+                    </p-select>
                 </div>
             </div>
         </div>
@@ -46,30 +49,28 @@
     <div class="card">
         <div class="flex flex-col gap-3">
             <h3 class="text-xl font-medium">Gestion de prise RDV en ligne</h3>
-            <span class="text-base font-medium">Un client peut prendre RDV en ligne :</span>
+            <span class="text-base font-medium">Prise de RDV en ligne :</span>
         </div>
         <div class="flex flex-col gap-3">
             <div class="flex flex-col gap-2 flex-wrap">
                 <div class="flex items-center gap-1">
-                    <p-radiobutton class="flex" name="priseRdv" value="before" inputId="rdv1" [(ngModel)]="priseRdv" />
-                    <label for="rdv1">Jusqu’au dernier moment avant le RDV</label>
-                </div>
-
-                <div class="flex items-center gap-1">
-                    <p-radiobutton class="flex" name="priseRdv" value="to" inputId="rdv2" [(ngModel)]="priseRdv" />
-                    <label for="rdv2" class="w-[90px]">Jusqu’au</label>
+                    <span class="mr-2.5">Jusqu’au</span>
                     <input pInputText type="number" pSize="small" class="w-[64px]" />
-                    <span class="unit text-sm">Min</span>
+                    <p-select [options]="unitOptions" [(ngModel)]="selectedUnit" optionLabel="label" optionValue="value"
+                        size="small" appendTo="body" dropdownIcon="null">
+                    </p-select>
+                    <span class="ml-2.5">avant le RDV</span>
                 </div>
             </div>
         </div>
         <div class="flex flex-col gap-3">
-            <span class="text-base font-medium">Un client peut prendre RDV en ligne :</span>
+            <span class="text-base font-medium">Possibilité de prise de RDV en ligne :</span>
             <div class="flex items-center gap-1 flex-wrap">
-                <p-radiobutton class="flex" name="priseRdv" value="from" inputId="rdv3" [(ngModel)]="priseRdv" />
-                <label for="rdv3" class="w-[90px]">À partir</label>
+                <span class="mr-2.5">À partir</span>
                 <input pInputText type="number" pSize="small" class="w-[64px]" />
-                <span class="unit text-sm">Mois</span>
+                <p-select [options]="unitOptions" [(ngModel)]="selectedUnit" optionLabel="label" optionValue="value"
+                    size="small" appendTo="body" dropdownIcon="null">
+                </p-select>
             </div>
         </div>
     </div>
@@ -77,74 +78,19 @@
     <div class="card">
         <div class="flex flex-col gap-3">
             <h3 class="text-xl font-medium">Gestion d’annulation RDV en ligne</h3>
-            <span class="text-base font-medium">Un client peut annuler RDV en ligne :</span>
+            <span class="text-base font-medium">Annulation du RDV en ligne :</span>
         </div>
         <div class="flex flex-col gap-3">
             <div class="flex flex-col gap-2 flex-wrap">
                 <div class="flex items-center gap-1">
-                    <p-radiobutton class="flex" name="cancelRdv" value="before" inputId="rdv4"
-                        [(ngModel)]="cancelRdv" />
-                    <label for="rdv4">Jusqu’au dernier moment avant le RDV</label>
+                    <span class="mr-2.5">Jusqu’au</span>
+                    <input pInputText type="number" pSize="small" class="w-[64px]" [(ngModel)]="cancelValue" />
+                    <p-select [options]="unitOptions" [(ngModel)]="selectedUnit" optionLabel="label" optionValue="value"
+                        size="small" appendTo="body" dropdownIcon="null">
+                    </p-select>
+                    <span class="ml-2.5">avant le RDV</span>
                 </div>
-
-                <div class="flex items-center gap-1">
-                <p-radiobutton
-                    class="flex"
-                    name="cancelRdv"
-                    value="to"
-                    inputId="rdv5"
-                    [(ngModel)]="cancelRdv"
-                />
-                <label for="rdv5" class="w-[90px]">Jusqu’au</label>
-                
-                <input
-                    pInputText
-                    type="number"
-                    pSize="small"
-                    class="w-[64px]"
-                    [(ngModel)]="cancelValue"
-                />
-                
-                <p-dropdown
-                [options]="unitOptions"
-                [(ngModel)]="selectedUnit"
-                optionLabel="label"
-                optionValue="value"
-                pSize="small"
-                styleClass="w-[100px]"
-                appendTo="body"
-                ></p-dropdown>
-                </div>
-
             </div>
         </div>
-        <div class="flex items-center gap-1">
-                <p-radiobutton
-                    class="flex"
-                    name="cancelRdv"
-                    value="to"
-                    inputId="rdv5"
-                    [(ngModel)]="cancelRdv"
-                />
-                <label for="rdv5" class="w-[90px]">Jusqu’au</label>
-                
-                <input
-                    pInputText
-                    type="number"
-                    pSize="small"
-                    class="w-[64px]"
-                    [(ngModel)]="cancelValue"
-                />
-                
-                <p-dropdown
-                [options]="unitOptions"
-                [(ngModel)]="selectedUnit1"
-                optionLabel="label"
-                optionValue="value"
-                pSize="small"
-                styleClass="w-[100px]"
-                appendTo="body"
-                ></p-dropdown>
-                </div>
     </div>
 </div>

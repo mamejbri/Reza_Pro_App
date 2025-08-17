@@ -36,6 +36,7 @@ import {
 })
 export class RessourcesComponent implements OnInit {
   resourceDialogVisible = false;
+  infoDialog = false;
   newEntry = false;
 
   resources: RessourceDTO[] = [];

@@ -2,7 +2,7 @@
   <div class="card">
     <div class="flex flex-col gap-2">
       <h3 class="text-xl font-medium">Gestion des collaborateurs</h3>
-      <span class="text-base">Ici vous gérez vos collaborateurs</span>
+      <span class="text-base">Ajouter et gérer les collaborateurs</span>
     </div>
 
     <p-button
@@ -78,6 +78,7 @@
             inputId="notif"
             [(ngModel)]="notification"
             [binary]="true"
+            class="flex"
           ></p-checkbox>
           <label for="notif">Activer les notifications RDV pour ce collaborateur</label>
         </div>
