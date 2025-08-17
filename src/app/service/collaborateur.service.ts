@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { Option } from '../model/option.model';
 
 export interface Page<T> {
   content: T[];
@@ -55,5 +56,10 @@ export class CollaborateurService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+  options(q?: string, limit = 100): Observable<Option[]> {
+    let params = new HttpParams().set('limit', limit);
+    if (q && q.trim()) params = params.set('q', q.trim());
+    return this.http.get<Option[]>(`${this.baseUrl}/options`, { params });
   }
 }

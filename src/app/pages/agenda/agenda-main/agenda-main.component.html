@@ -1,41 +1,64 @@
 <div class="toolbar">
-    <div class="switch-wrapper">
-        <button (click)="switchToDayView()" [ngClass]="{ 'active': viewMode === 'day' }">
-            Vue jour
-        </button>
-        <i class="pi pi-arrow-right-arrow-left"></i>
-        <button (click)="switchToWeekView()" [ngClass]="{ 'active': viewMode === 'week' }">
-            Vue semaine
-        </button>
-    </div>
-    <button (click)="showDialog()" class="action-button">
-        {{
-        viewMode === 'day'
-        ? (selectedDate | date: 'EEEE dd MMMM yyyy')
-        : ('Du ' + (getStartOfWeek(selectedDate) | date: 'dd') + ' au ' + (getEndOfWeek(getStartOfWeek(selectedDate)) |
-        date: 'dd MMMM yyyy'))
-        }}
+  <div class="switch-wrapper">
+    <button (click)="switchToDayView()" [ngClass]="{ 'active': viewMode === 'day' }">
+      Vue jour
     </button>
-    <select *ngIf="viewMode === 'week'" [(ngModel)]="selectedCollaboratorIndex" (change)="onCollaboratorChange()"
-        class="action-button">
-        <option *ngFor="let c of collaborators; let i = index" [value]="i">
-            {{ c.name }}
-        </option>
-    </select>
+    <i class="pi pi-arrow-right-arrow-left"></i>
+    <button (click)="switchToWeekView()" [ngClass]="{ 'active': viewMode === 'week' }">
+      Vue semaine
+    </button>
+  </div>
+
+  <button (click)="showDialog()" class="action-button">
+    {{
+      viewMode === 'day'
+        ? (selectedDate | date: 'EEEE dd MMMM yyyy')
+        : ('Du ' + (getStartOfWeek(selectedDate) | date: 'dd') + ' au ' +
+           (getEndOfWeek(getStartOfWeek(selectedDate)) | date: 'dd MMMM yyyy'))
+    }}
+  </button>
+
+  <select
+    *ngIf="viewMode === 'week'"
+    [(ngModel)]="selectedCollaboratorIndex"
+    (change)="onCollaboratorChange()"
+    class="action-button">
+    <option *ngFor="let c of collaborators; let i = index" [value]="i">
+      {{ c.name }}
+    </option>
+  </select>
 </div>
 
-<app-agenda-day-view *ngIf="viewMode === 'day'" [collaborators]="collaborators" [selectedDate]="selectedDate">
+<app-agenda-day-view
+  *ngIf="viewMode === 'day'"
+  [collaborators]="collaborators"
+  [selectedDate]="selectedDate">
 </app-agenda-day-view>
 
-<app-agenda-week-view *ngIf="viewMode === 'week'" [collaborator]="collaborators[selectedCollaboratorIndex]"
-    [selectedDate]="selectedDate">
+<app-agenda-week-view
+  *ngIf="viewMode === 'week' && collaborators.length"
+  [collaborator]="collaborators[selectedCollaboratorIndex]"
+  [selectedDate]="selectedDate">
 </app-agenda-week-view>
 
-
 <!-- Date Picker Dialog -->
-<p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '25rem' }" showHeader="false" [dismissableMask]="true"
-    draggable="false" resizable="false" styleClass="date-picker-dialog">
-    <p-datepicker [(ngModel)]="selectedDate" (onSelect)="onDateSelected()" [inline]="true" [showWeek]="true"
-        [showOtherMonths]="false" [monthNavigator]="true" [yearNavigator]="true" yearRange="2000:2030">
-    </p-datepicker>
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '25rem' }"
+  showHeader="false"
+  [dismissableMask]="true"
+  draggable="false"
+  resizable="false"
+  styleClass="date-picker-dialog">
+  <p-datepicker
+    [(ngModel)]="selectedDate"
+    (onSelect)="onDateSelected()"
+    [inline]="true"
+    [showWeek]="true"
+    [showOtherMonths]="false"
+    [monthNavigator]="true"
+    [yearNavigator]="true"
+    yearRange="2000:2030">
+  </p-datepicker>
 </p-dialog>

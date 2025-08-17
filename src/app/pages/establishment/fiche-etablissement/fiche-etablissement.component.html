@@ -21,7 +21,7 @@
 
         <div class="flex justify-between flex-wrap gap-4">
             <span>
-            {{ description?.length || 0 }} caractères / {{ charLimit }}
+            {{ description.length || 0 }} caractères / {{ charLimit }}
             <ng-container *ngIf="overLimit" class="text-red-500"> — trop long</ng-container>
             </span>
 

@@ -1,1 +1,168 @@
-<p>Add Reza works!</p>
+<div class="config-wrapper p-4 space-y-6">
+  <!-- Header & actions -->
+  <div class="card p-5 rounded-xl shadow-sm">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-xl font-medium">Réservations</h3>
+        <p class="text-sm opacity-75">Liste de vos réservations (liées à votre établissement).</p>
+      </div>
+      <p-button label="Nouvelle réservation" icon="pi pi-plus" severity="primary" (onClick)="openNew()"></p-button>
+    </div>
+
+    <!-- Filters -->
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+      <div>
+        <label class="block text-sm mb-1">Du</label>
+        <p-calendar [(ngModel)]="fromDate" dateFormat="yy-mm-dd" [showIcon]="true" [readonlyInput]="true"></p-calendar>
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Au</label>
+        <p-calendar [(ngModel)]="toDate" dateFormat="yy-mm-dd" [showIcon]="true" [readonlyInput]="true"></p-calendar>
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Statut</label>
+        <p-dropdown
+          [options]="[
+            {label:'(Tous)', value:null},
+            {label:'PENDING', value:'PENDING'},
+            {label:'CONFIRMED', value:'CONFIRMED'},
+            {label:'CANCELLED', value:'CANCELLED'},
+            {label:'NO_SHOW', value:'NO_SHOW'}
+          ]"
+          [(ngModel)]="statut"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true">
+        </p-dropdown>
+      </div>
+      <div class="flex gap-2">
+        <p-button label="Filtrer" (onClick)="page=0; load()"></p-button>
+        <p-button label="Réinitialiser" [outlined]="true"
+                  (onClick)="fromDate=undefined; toDate=undefined; statut=undefined; page=0; load()"></p-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="card p-5 rounded-xl shadow-sm">
+    <div *ngIf="loading" class="text-sm opacity-75">Chargement…</div>
+    <div *ngIf="!loading && errorMsg" class="text-sm text-red-600">{{ errorMsg }}</div>
+
+    <div *ngIf="!loading && !errorMsg">
+      <div *ngIf="items.length === 0" class="text-sm opacity-70">Aucune réservation.</div>
+
+      <div class="divide-y" *ngIf="items.length > 0">
+        <div class="py-3 flex justify-between items-center" *ngFor="let r of items">
+          <div>
+            <div class="text-base font-medium">
+              {{ r.dateReservation }} &nbsp; {{ r.heureDebut }} → {{ r.heureFin }}
+              <span class="ml-2 text-xs px-2 py-0.5 rounded bg-gray-100">{{ r.statut }}</span>
+            </div>
+            <div class="text-sm text-gray-600">
+              <b>{{ r.clientNom }} {{ r.clientPrenom || '' }}</b>
+              <span *ngIf="r.clientTelephone"> · {{ r.clientTelephone }}</span>
+              <span> · {{ r.prestationNom }}</span>
+              <span *ngIf="r.prestationDurationMinutes"> ({{ r.prestationDurationMinutes }}min)</span>
+            </div>
+          </div>
+
+          <div class="flex gap-3 text-sm underline cursor-pointer">
+            <span (click)="edit(r)">Modifier</span>
+            <span class="text-red-500" (click)="confirmDelete(r)">Supprimer</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="mt-4 flex items-center justify-between" *ngIf="pageData">
+        <div class="text-sm">
+          Page {{ (pageData.number + 1) }} / {{ pageData.totalPages }} —
+          {{ pageData.totalElements }} éléments
+        </div>
+        <div class="flex gap-2">
+          <p-button label="Précédent" [outlined]="true" (onClick)="prevPage()" [disabled]="page===0"></p-button>
+          <p-button label="Suivant" (onClick)="nextPage()" [disabled]="!pageData || page >= (pageData.totalPages-1)"></p-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: create / edit -->
+<p-dialog [(visible)]="showDialog" [modal]="true" dismissableMask="true" [style]="{width: '640px'}">
+  <ng-template #headless>
+    <div class="flex flex-col p-4 rounded">
+      <span class="font-medium text-xl text-center block mb-2">
+        {{ editingId ? 'Modifier la réservation' : 'Nouvelle réservation' }}
+      </span>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+        <div>
+          <label class="block text-sm mb-1">Client *</label>
+          <p-dropdown
+            [options]="clients"
+            optionLabel="label"
+            optionValue="id"
+            placeholder="Sélectionnez un client"
+            [filter]="true"
+            [showClear]="true"
+            [(ngModel)]="form.clientId"
+            class="w-full">
+          </p-dropdown>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Prestation *</label>
+          <p-dropdown
+            [options]="prestations"
+            optionLabel="label"
+            optionValue="id"
+            placeholder="Sélectionnez une prestation"
+            [filter]="true"
+            [showClear]="true"
+            [(ngModel)]="form.prestationId"
+            class="w-full">
+          </p-dropdown>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Date *</label>
+          <p-calendar
+            [(ngModel)]="dateModel"
+            dateFormat="yy-mm-dd"
+            [showIcon]="true"
+            [readonlyInput]="true">
+          </p-calendar>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Heure début *</label>
+          <input type="time" pInputText class="w-full" [(ngModel)]="form.heureDebut" />
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Heure fin (optionnel)</label>
+          <input type="time" pInputText class="w-full" [(ngModel)]="form.heureFin" />
+          <small class="opacity-70 block mt-1">Laissez vide pour calcul automatique selon la prestation.</small>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Statut *</label>
+          <select class="p-inputtext w-full" [(ngModel)]="form.statut">
+            <option value="PENDING">PENDING</option>
+            <option value="CONFIRMED">CONFIRMED</option>
+            <option value="CANCELLED">CANCELLED</option>
+            <option value="NO_SHOW">NO_SHOW</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 mt-6">
+        <p-button [label]="editingId ? 'Enregistrer' : 'Créer'" (onClick)="save()" styleClass="w-full"></p-button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Confirm -->
+<p-confirmdialog></p-confirmdialog>

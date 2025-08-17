@@ -8,194 +8,213 @@
   <div class="form-side flex-1 flex flex-col items-center" *ngIf="!submitted; else confirmationTemplate">
     <img src="/assets/images/logo.png" alt="REZA Logo" class="logo mt-6 mb-6" />
 
-    <!-- Stepper (optional visual) -->
+    <!-- Stepper -->
     <div class="w-full max-w-3xl px-4 mb-4">
       <div class="flex items-center justify-between text-sm">
         <div class="flex items-center gap-2">
           <div class="w-7 h-7 rounded-full flex items-center justify-center"
-               [class.bg-blue-600]="currentStep>=1" [class.bg-gray-300]="currentStep<1"
-               [class.text-white]="currentStep>=1">1</div>
+               [class.bg-blue-600]="currentStep>=1" [class.bg-gray-300]="currentStep<1" [class.text-white]="currentStep>=1">1</div>
           <span>Compte</span>
         </div>
         <div class="flex-1 h-[2px] mx-2" [class.bg-blue-600]="currentStep>1" [class.bg-gray-200]="currentStep<=1"></div>
+
         <div class="flex items-center gap-2">
           <div class="w-7 h-7 rounded-full flex items-center justify-center"
-               [class.bg-blue-600]="currentStep>=2" [class.bg-gray-300]="currentStep<2"
-               [class.text-white]="currentStep>=2">2</div>
+               [class.bg-blue-600]="currentStep>=2" [class.bg-gray-300]="currentStep<2" [class.text-white]="currentStep>=2">2</div>
           <span>Établissement</span>
         </div>
         <div class="flex-1 h-[2px] mx-2" [class.bg-blue-600]="currentStep>2" [class.bg-gray-200]="currentStep<=2"></div>
+
         <div class="flex items-center gap-2">
           <div class="w-7 h-7 rounded-full flex items-center justify-center"
-               [class.bg-blue-600]="currentStep>=3" [class.bg-gray-300]="currentStep<3"
-               [class.text-white]="currentStep>=3">3</div>
+               [class.bg-blue-600]="currentStep>=3" [class.bg-gray-300]="currentStep<3" [class.text-white]="currentStep>=3">3</div>
           <span>Abonnement</span>
         </div>
         <div class="flex-1 h-[2px] mx-2" [class.bg-blue-600]="currentStep>3" [class.bg-gray-200]="currentStep<=3"></div>
+
         <div class="flex items-center gap-2">
           <div class="w-7 h-7 rounded-full flex items-center justify-center"
-               [class.bg-blue-600]="currentStep>=4" [class.bg-gray-300]="currentStep<4"
-               [class.text-white]="currentStep>=4">4</div>
+               [class.bg-blue-600]="currentStep>=4" [class.bg-gray-300]="currentStep<4" [class.text-white]="currentStep>=4">4</div>
           <span>Confirmation</span>
         </div>
       </div>
     </div>
 
-    <!-- Card wrapper -->
-    <div class="w-full max-w-3xl px-4">
-      <div class="rounded-2xl shadow-md p-6 bg-white">
+    <!-- Card wrapper (wider on Step 2 so options stay INSIDE; no scroll/overflow) -->
+    <div class="w-full px-4" [ngClass]="currentStep === 2 ? 'max-w-[1200px]' : 'max-w-3xl'">
+      <div class="rounded-2xl shadow-md p-6 bg-white overflow-hidden">
 
-        <!-- STEP 1: nom, email, password -->
+        <!-- STEP 1 -->
         <ng-container *ngIf="currentStep === 1">
           <h2 class="text-xl font-bold mb-6">Créer votre compte</h2>
 
           <div class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Nom de l'établissement *</label>
-              <input type="text" pInputText [(ngModel)]="nom" class="flex-1" />
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right">Nom de l'établissement *</label>
+              <input type="text" pInputText [(ngModel)]="nom" />
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">E-mail *</label>
-              <input type="email" pInputText [(ngModel)]="email" class="flex-1" />
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right">E-mail *</label>
+              <input type="email" pInputText [(ngModel)]="email" />
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Mot de passe *</label>
-              <input type="password" pInputText [(ngModel)]="password" class="flex-1" />
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right">Mot de passe *</label>
+              <input type="password" pInputText [(ngModel)]="password" />
             </div>
           </div>
 
-          <div class="mt-6 flex justify-end gap-2">
+          <div class="mt-8 flex justify-end gap-2">
             <p-button label="Suivant" severity="primary" (onClick)="goNext()"></p-button>
           </div>
         </ng-container>
 
-        <!-- STEP 2: responsable + type + statut + location -->
+        <!-- STEP 2 -->
         <ng-container *ngIf="currentStep === 2">
           <h2 class="text-xl font-bold mb-6">Informations établissement</h2>
 
-          <div class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Prénom du gérant *</label>
-              <input type="text" pInputText [(ngModel)]="prenomResponsable" class="flex-1" />
+          <div class="space-y-5">
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right">Prénom du gérant *</label>
+              <input type="text" pInputText [(ngModel)]="prenomResponsable" />
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Nom du gérant *</label>
-              <input type="text" pInputText [(ngModel)]="nomResponsable" class="flex-1" />
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right">Nom du gérant *</label>
+              <input type="text" pInputText [(ngModel)]="nomResponsable" />
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Numéro de téléphone *</label>
-              <input type="text" pInputText [(ngModel)]="phone" class="flex-1" />
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right">Numéro de téléphone *</label>
+              <input type="text" pInputText [(ngModel)]="phone" />
             </div>
 
-            <!-- Type d’établissement -->
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Type d’établissement *</label>
-              <div class="flex flex-wrap items-center gap-6">
-                <div class="flex items-center gap-2">
+            <!-- Type d’établissement (stay on one row, but contained) -->
+           <!-- Type d’établissement -->
+            <div class="grid grid-cols-[18rem_1fr] items-start gap-3">
+              <label class="text-lg text-right">Type d’établissement *</label>
+              <div class="grid grid-cols-3 gap-6 w-full">
+                <label class="flex items-start gap-2">
                   <p-radioButton name="businessType" value="RESTAURANT" [(ngModel)]="type" inputId="bt1"></p-radioButton>
-                  <label for="bt1">Restaurant</label>
-                </div>
-                <div class="flex items-center gap-2">
+                  <span class="leading-snug whitespace-normal break-words">Restaurant</span>
+                </label>
+
+                <label class="flex items-start gap-2">
                   <p-radioButton name="businessType" value="SPA" [(ngModel)]="type" inputId="bt2"></p-radioButton>
-                  <label for="bt2">Salon de beauté</label>
-                </div>
-                <div class="flex items-center gap-2">
+                  <span class="leading-snug whitespace-normal break-words">Salon de beauté</span>
+                </label>
+
+                <label class="flex items-start gap-2">
                   <p-radioButton name="businessType" value="ACTIVITY" [(ngModel)]="type" inputId="bt3"></p-radioButton>
-                  <label for="bt3">Activité touristique</label>
-                </div>
+                  <span class="leading-snug whitespace-normal break-words">Activité touristique</span>
+                </label>
               </div>
             </div>
 
+
             <!-- Statut juridique -->
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Statut juridique *</label>
-              <div class="flex flex-wrap items-center gap-6">
-                <div class="flex items-center gap-2">
+            <div class="grid grid-cols-[18rem_1fr] items-start gap-3">
+              <label class="text-lg text-right">Statut juridique *</label>
+              <div class="flex w-full items-start gap-8 lg:gap-12 flex-wrap lg:flex-nowrap">
+                <label class="flex items-start gap-2 max-w-[320px]">
                   <p-radioButton name="statutJuridique" value="SOCIETE" [(ngModel)]="statut" inputId="sj1"></p-radioButton>
-                  <label for="sj1">Société (SARL, SAS, SA…)</label>
-                </div>
-                <div class="flex items-center gap-2">
+                  <span class="leading-snug">Société (SARL, SAS, SA…)</span>
+                </label>
+                <label class="flex items-start gap-2 max-w-[320px]">
                   <p-radioButton name="statutJuridique" value="AUTO_ENTREPRENEUR" [(ngModel)]="statut" inputId="sj2"></p-radioButton>
-                  <label for="sj2">Auto-entrepreneur</label>
-                </div>
+                  <span class="leading-snug">Auto-entrepreneur</span>
+                </label>
               </div>
             </div>
 
             <!-- Où vous trouvent les clients -->
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Vos clients vous trouvent*</label>
-              <div class="flex flex-wrap items-center gap-6">
-                <div class="flex items-center gap-2">
+            <div class="grid grid-cols-[18rem_1fr] items-start gap-3">
+              <label class="text-lg text-right">Vos clients vous trouvent *</label>
+              <div class="flex w-full items-start gap-8 lg:gap-12 flex-wrap lg:flex-nowrap">
+                <label class="flex items-start gap-2 max-w-[320px]">
                   <p-radioButton name="clientLocation" value="ETABLISSEMENT" [(ngModel)]="location" inputId="loc1"></p-radioButton>
-                  <label for="loc1">Établissement physique</label>
-                </div>
-                <div class="flex items-center gap-2">
+                  <span class="leading-snug">Établissement physique</span>
+                </label>
+                <label class="flex items-start gap-2 max-w-[320px]">
                   <p-radioButton name="clientLocation" value="DOMICILE" [(ngModel)]="location" inputId="loc2"></p-radioButton>
-                  <label for="loc2">Prestations à domicile</label>
-                </div>
+                  <span class="leading-snug">Prestations à domicile</span>
+                </label>
               </div>
             </div>
           </div>
 
-          <div class="mt-6 flex justify-between gap-2">
+          <div class="mt-8 flex justify-between gap-2">
             <p-button label="Retour" severity="secondary" (onClick)="goPrev()"></p-button>
             <p-button label="Suivant" severity="primary" (onClick)="goNext()"></p-button>
           </div>
         </ng-container>
 
-        <!-- STEP 3: two plan popups -->
+        <!-- STEP 3 -->
         <ng-container *ngIf="currentStep === 3">
           <h2 class="text-xl font-bold mb-6">Choisissez votre abonnement</h2>
 
           <div class="grid sm:grid-cols-2 gap-4">
-            <div class="rounded-xl border p-4">
-              <h3 class="font-semibold mb-2">REZA ESSENTIEL</h3>
-              <p class="text-sm opacity-80">Sans engagement</p>
-              <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
-                <li>Agenda en ligne</li>
-                <li>Page établissement personnalisée</li>
-                <li>Visibilité sur REZA</li>
-                <li>Widget de réservation intégré</li>
-                <li>Support 24/7 (mail)</li>
-                <li>Rappels illimités & 40 SMS</li>
-                <li>Fiches clients</li>
-                <li>Gestion des avis</li>
-                <li>Acompte & paiement en ligne (frais de transaction)</li>
-              </ul>
-              <div class="text-sm mt-3 space-y-1">
-                <div>Mensuel : <b>349 Dhs/mois</b></div>
-                <div>Annuel : <b>295 Dhs/mois</b> (15% d’économie)</div>
+            <!-- ESSENTIEL -->
+            <div class="rounded-xl border p-4 flex flex-col transition-all"
+                 [ngClass]="{'ring-2 ring-blue-600': selectedPlan === 'ESSENTIEL'}">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="font-semibold mb-2">REZA ESSENTIEL</h3>
+                  <span *ngIf="selectedPlan === 'ESSENTIEL'" class="text-xs px-2 py-1 rounded bg-blue-600 text-white">Sélectionné</span>
+                </div>
+                <p class="text-sm opacity-80">Sans engagement</p>
+                <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+                  <li>Agenda en ligne</li>
+                  <li>Page établissement personnalisée</li>
+                  <li>Visibilité sur REZA</li>
+                  <li>Widget de réservation intégré</li>
+                  <li>Support 24/7 (mail)</li>
+                  <li>Rappels illimités & 40 SMS</li>
+                  <li>Fiches clients</li>
+                  <li>Gestion des avis</li>
+                  <li>Acompte & paiement en ligne (frais de transaction)</li>
+                </ul>
+                <div class="text-sm mt-3 space-y-1">
+                  <div>Mensuel : <b>349 Dhs/mois</b></div>
+                  <div>Annuel : <b>295 Dhs/mois</b> (15% d’économie)</div>
+                </div>
               </div>
-              <div class="mt-3">
-                <p-button label="Choisir" severity="primary" (onClick)="choosePlan('ESSENTIEL')"></p-button>
+              <div class="mt-auto pt-4">
+                <p-button label="Choisir" (onClick)="choosePlan('ESSENTIEL')"
+                          [severity]="selectedPlan === 'ESSENTIEL' ? 'success' : 'primary'"></p-button>
               </div>
             </div>
 
-            <div class="rounded-xl border p-4">
-              <h3 class="font-semibold mb-2">REZA PRO</h3>
-              <p class="text-sm opacity-80">Sans engagement</p>
-              <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
-                <li>Agenda en ligne</li>
-                <li>Page établissement personnalisée</li>
-                <li>Visibilité sur REZA</li>
-                <li>Widget de réservation intégré</li>
-                <li>Support prioritaire 24/7 (téléphone ou mail)</li>
-                <li>Rappels illimités & 90 SMS</li>
-                <li>Fiches & analytics clients</li>
-                <li>Gestion des avis</li>
-                <li>Acompte & paiement en ligne (frais de transaction)</li>
-                <li>Rapports & analytics</li>
-              </ul>
-              <div class="text-sm mt-3 space-y-1">
-                <div>Mensuel : <b>549 Dhs/mois</b></div>
-                <div>Annuel : <b>465 Dhs/mois</b> (15% d’économie)</div>
+            <!-- PRO -->
+            <div class="rounded-xl border p-4 flex flex-col transition-all"
+                 [ngClass]="{'ring-2 ring-blue-600': selectedPlan === 'PRO'}">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="font-semibold mb-2">REZA PRO</h3>
+                  <span *ngIf="selectedPlan === 'PRO'" class="text-xs px-2 py-1 rounded bg-blue-600 text-white">Sélectionné</span>
+                </div>
+                <p class="text-sm opacity-80">Sans engagement</p>
+                <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+                  <li>Agenda en ligne</li>
+                  <li>Page établissement personnalisée</li>
+                  <li>Visibilité sur REZA</li>
+                  <li>Widget de réservation intégré</li>
+                  <li>Support prioritaire 24/7 (téléphone ou mail)</li>
+                  <li>Rappels illimités & 90 SMS</li>
+                  <li>Fiches & analytics clients</li>
+                  <li>Gestion des avis</li>
+                  <li>Acompte & paiement en ligne (frais de transaction)</li>
+                  <li>Rapports & analytics</li>
+                </ul>
+                <div class="text-sm mt-3 space-y-1">
+                  <div>Mensuel : <b>549 Dhs/mois</b></div>
+                  <div>Annuel : <b>465 Dhs/mois</b> (15% d’économie)</div>
+                </div>
               </div>
-              <div class="mt-3">
-                <p-button label="Choisir" severity="primary" (onClick)="choosePlan('PRO')"></p-button>
+              <div class="mt-auto pt-4">
+                <p-button label="Choisir" (onClick)="choosePlan('PRO')"
+                          [severity]="selectedPlan === 'PRO' ? 'success' : 'primary'"></p-button>
               </div>
             </div>
           </div>
@@ -206,42 +225,41 @@
           </div>
         </ng-container>
 
-        <!-- STEP 4: recap + billing -->
+        <!-- STEP 4 -->
         <ng-container *ngIf="currentStep === 4">
           <h2 class="text-xl font-bold mb-6">Récapitulatif</h2>
 
           <div class="space-y-3 mb-6">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <label class="sm:w-56 text-lg sm:text-right">Abonnement choisi</label>
-              <div class="flex-1 text-lg">
-                <b>{{ selectedPlan ? ('REZA ' + selectedPlan) : '-' }}</b>
-              </div>
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right">Abonnement choisi</label>
+              <div class="text-lg"><b>{{ selectedPlan ? ('REZA ' + selectedPlan) : '-' }}</b></div>
             </div>
           </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-4">
-            <label class="sm:w-56 text-lg sm:text-right">Facturation</label>
-            <div class="flex flex-wrap items-center gap-6">
-              <div class="flex items-center gap-2">
+          <div class="grid grid-cols-[18rem_1fr] items-start gap-3 mb-4">
+            <label class="text-lg text-right">Facturation</label>
+            <div class="flex w-full items-start gap-8 lg:gap-12 flex-wrap lg:flex-nowrap">
+              <label class="flex items-start gap-2 max-w-[360px]">
                 <p-radioButton name="billing" value="MENSUEL" [(ngModel)]="type_paiement" inputId="bill1"></p-radioButton>
-                <label for="bill1" class="text-lg">
+                <span class="text-lg leading-snug">
                   Mensuel
                   <ng-container *ngIf="selectedPlan === 'ESSENTIEL'"> — 349 Dhs/mois</ng-container>
                   <ng-container *ngIf="selectedPlan === 'PRO'"> — 549 Dhs/mois</ng-container>
-                </label>
-              </div>
-              <div class="flex items-center gap-2">
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2 max-w-[360px]">
                 <p-radioButton name="billing" value="ANNUEL" [(ngModel)]="type_paiement" inputId="bill2"></p-radioButton>
-                <label for="bill2" class="text-lg">
+                <span class="text-lg leading-snug">
                   Annuel
                   <ng-container *ngIf="selectedPlan === 'ESSENTIEL'"> — 295 Dhs/mois (15% d’économie)</ng-container>
                   <ng-container *ngIf="selectedPlan === 'PRO'"> — 465 Dhs/mois (15% d’économie)</ng-container>
-                </label>
-              </div>
+                </span>
+              </label>
             </div>
           </div>
 
-          <div class="mt-6 flex justify-between gap-2">
+          <div class="mt-8 flex justify-between gap-2">
             <p-button label="Retour" severity="secondary" (onClick)="goPrev()"></p-button>
             <p-button label="Confirmer" severity="primary" (onClick)="submit(type)"></p-button>
           </div>
@@ -257,7 +275,10 @@
       <img src="/assets/images/logo.png" alt="REZA Logo" class="logo mb-6" />
       <i class="pi pi-check text-4xl text-green-600 mb-3"></i>
       <h3 class="text-2xl font-semibold text-center">Votre demande a bien été enregistrée</h3>
-      <p class="text-center mt-2">Un expert REZA vous recontactera<br />dans les plus brefs délais !</p>
+      <p class="text-center mt-2">
+        Un expert REZA vous recontactera<br />
+        dans les plus brefs délais !
+      </p>
     </div>
   </ng-template>
 </div>

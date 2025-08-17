@@ -1,101 +1,108 @@
 import {
-    Component,
-    Input,
-    OnChanges,
-    SimpleChanges,
-    ViewChildren,
-    QueryList
+  Component,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  ViewChildren,
+  QueryList,
+  AfterViewInit,
+  TrackByFunction
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions } from '@fullcalendar/core';
+import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import timeGridPlugin from '@fullcalendar/timegrid';
 
 interface EventItem {
-    title: string;
-    start: string;
-    end: string;
+  title: string;
+  start: string; // 'YYYY-MM-DDTHH:mm:ss'
+  end: string;   // 'YYYY-MM-DDTHH:mm:ss'
 }
 
 interface Collaborator {
-    name: string;
-    events: EventItem[];
+  name: string;
+  events: EventItem[];
 }
 
 @Component({
-    selector: 'app-agenda-day-view',
-    standalone: true,
-    imports: [CommonModule, FullCalendarModule],
-    templateUrl: './agenda-day-view.component.html',
-    styleUrls: ['./agenda-day-view.component.scss'],
+  selector: 'app-agenda-day-view',
+  standalone: true,
+  imports: [CommonModule, FullCalendarModule],
+  templateUrl: './agenda-day-view.component.html',
+  styleUrls: ['./agenda-day-view.component.scss'],
 })
-export class AgendaDayViewComponent implements OnChanges {
-    @Input() collaborators: Collaborator[] = [];
-    @Input() selectedDate!: Date;
+export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
+  @Input() collaborators: Collaborator[] = [];
+  @Input() selectedDate!: Date;
 
-    @ViewChildren(FullCalendarComponent) calendars!: QueryList<FullCalendarComponent>;
+  @ViewChildren(FullCalendarComponent) calendars!: QueryList<FullCalendarComponent>;
 
-    calendarOptionsList: CalendarOptions[] = [];
+  calendarOptionsList: CalendarOptions[] = [];
 
-    ngOnChanges(changes: SimpleChanges): void {
-        if (changes['selectedDate'] || changes['collaborators']) {
-            this.updateCalendarOptions();
+  ngAfterViewInit(): void {
+    // When calendars get created/recreated, position them on selected day
+    this.calendars.changes.subscribe(() => this.gotoSelectedDateOnAll());
+    this.gotoSelectedDateOnAll();
+  }
 
-            // Wait for DOM update, then call gotoDate() on each calendar
-            setTimeout(() => {
-                this.calendars.forEach((calendarRef) => {
-                    calendarRef.getApi().gotoDate(this.selectedDate);
-                });
-            });
-        }
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['selectedDate'] || changes['collaborators']) {
+      this.updateCalendarOptions();
+      this.gotoSelectedDateOnAll();
     }
+  }
 
-    updateCalendarOptions(): void {
-        this.calendarOptionsList = this.collaborators.map((collaborator, index) =>
-            this.buildOptions({
-                events: this.filterEvents(collaborator.events),
-                showTimeAxis: index === 0,
-                initialDate: this.selectedDate.toISOString().split('T')[0],
-            })
-        );
-    }
+  private updateCalendarOptions(): void {
+    const day = this.yyyyMmDd(this.selectedDate);
 
-    buildOptions({
-        events,
-        showTimeAxis,
-        initialDate,
-    }: {
-        events: EventItem[];
-        showTimeAxis: boolean;
-        initialDate: string;
-    }): CalendarOptions {
-        return {
-            plugins: [timeGridPlugin],
-            initialView: 'timeGridDay',
-            initialDate,
-            headerToolbar: false,
-            slotMinTime: '08:00:00',
-            slotMaxTime: '20:00:00',
-            height: 590,
-            events,
-            allDaySlot: false,
-            slotLabelContent: showTimeAxis ? undefined : () => null,
-            slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-            dayHeaders: false,
-        };
-    }
+    this.calendarOptionsList = this.collaborators.map((collab) => {
+      const eventsForDay: EventInput[] = (collab.events ?? [])
+        // compare strings to avoid TZ issues
+        .filter(e => (e.start ?? '').slice(0, 10) === day)
+        .map(e => ({ title: e.title, start: e.start, end: e.end }));
 
-    filterEvents(events: EventItem[]): EventItem[] {
-        return events.filter(event =>
-            this.isSameDate(new Date(event.start), this.selectedDate)
-        );
-    }
+      return this.buildOptions({
+        events: eventsForDay,
+        initialDate: day
+      });
+    });
+  }
 
-    isSameDate(a: Date, b: Date): boolean {
-        return (
-            a.getFullYear() === b.getFullYear() &&
-            a.getMonth() === b.getMonth() &&
-            a.getDate() === b.getDate()
-        );
-    }
+  private buildOptions({
+    events,
+    initialDate,
+  }: {
+    events: EventInput[];
+    initialDate: string;
+  }): CalendarOptions {
+    return {
+      plugins: [timeGridPlugin],
+      initialView: 'timeGridDay',
+      initialDate,
+      headerToolbar: false,
+      allDaySlot: false,
+      dayHeaders: false,
+      slotMinTime: '08:00:00',
+      slotMaxTime: '20:00:00',
+      height: 590,
+      events
+    };
+  }
+
+  private gotoSelectedDateOnAll(): void {
+    const d = this.selectedDate;
+    if (!d || !this.calendars || this.calendars.length === 0) return;
+    this.calendars.forEach((calendarRef) => {
+      try {
+        calendarRef.getApi().gotoDate(d);
+      } catch { /* calendar not ready yet */ }
+    });
+  }
+
+  private yyyyMmDd(d: Date): string {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${dd}`;
+  }
 }

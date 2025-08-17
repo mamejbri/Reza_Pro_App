@@ -19,7 +19,11 @@ export const routes: Routes = [
         children: [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
             { path: 'dashboard', component: DashboardComponent },
-            { path: 'agenda', component: AgendaComponent },
+            {
+              path: 'agenda',
+                loadComponent: () =>
+                import('./pages/agenda/agenda.component').then(m => m.AgendaComponent),
+            },
             { path: 'config-agenda', component: ConfigAgendaComponent },
             { path: 'establishment', component: EstablishmentComponent },
             { path: 'sms-email', component: SmsEmailComponent },

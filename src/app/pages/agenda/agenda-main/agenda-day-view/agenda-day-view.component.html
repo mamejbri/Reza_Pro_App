@@ -1,6 +1,10 @@
 <div class="calendar-row">
-    <div class="calendar-column" *ngFor="let collaborator of collaborators; let i = index">
-        <div class="calendar-title">{{ collaborator.name }}</div>
-        <full-calendar [options]="calendarOptionsList[i]"></full-calendar>
-    </div>
+  <div class="calendar-column" *ngFor="let collaborator of collaborators; let i = index">
+    <div class="calendar-title">{{ collaborator.name }}</div>
+
+    <!-- Guard against timing: only render when options exist -->
+    <ng-container *ngIf="calendarOptionsList[i] as opts">
+      <full-calendar [options]="opts"></full-calendar>
+    </ng-container>
+  </div>
 </div>

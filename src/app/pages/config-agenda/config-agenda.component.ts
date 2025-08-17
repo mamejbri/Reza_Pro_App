@@ -19,6 +19,8 @@ import { CollaborateurService } from '../../service/collaborateur.service';
 import { RessourceService } from '../../service/ressource.service';
 import { PrestationRequest, PrestationService } from '../../service/prestation.service';
 
+type CatWithPrestations = PrestationCategorieDTO & { prestations?: PrestationRequest[] };
+
 @Component({
   selector: 'app-config-agenda',
   standalone: true,
@@ -45,20 +47,24 @@ import { PrestationRequest, PrestationService } from '../../service/prestation.s
 })
 export class ConfigAgendaComponent implements OnInit {
 
-  /** =================== Categories (existing) =================== */
+  /** =================== Categories =================== */
   categoryDialogVisible = false;
   nom = '';
   description = '';
   loading = false;
   errorMsg = '';
-  categories: PrestationCategorieDTO[] = [];
+  categories: CatWithPrestations[] = [];
   private editingCategoryId: number | null = null;
 
-  /** =================== Prestations (NEW) =================== */
+  /** =================== Prestations =================== */
   @Input()  prestationDialogVisible = false;
   @Input()  newEntry = true;
 
-  /** form core */
+  // for edit
+  private editingPrestationId: number | null = null;
+  private editingPrestationCategoryId: number | null = null;
+
+  /** form fields */
   p_nom = '';
   p_description = '';
 
@@ -75,18 +81,14 @@ export class ConfigAgendaComponent implements OnInit {
   durationMinutes?: number;
   preparationTimeMinutes?: number;
 
-  /** category select (simple id) */
+  /** category select (id) */
   selectedCategorieId?: number;
 
-  /** collaborators & resources (loaded when opening dialog) */
+  /** collaborators & resources */
   collaborators: { id: number; name: string }[] = [];
   resources: { id: number; name: string }[] = [];
   selectedCollaborators: number[] = [];
   selectedResources: number[] = [];
-
-  /** optional multi-x toggles (kept as-is visually) */
-  multipleCollaboratorsChecked = false;
-  multipleResourcesChecked = false;
 
   constructor(
     private confirmationService: ConfirmationService,
@@ -101,26 +103,41 @@ export class ConfigAgendaComponent implements OnInit {
   }
 
   /** =================== Categories =================== */
-  loadCategories() {
-    this.loading = true;
-    this.errorMsg = '';
-    this.pcService.list(0, 50, 'id,desc').subscribe({
-      next: (page) => {
-        this.categories = page.content;
-        this.loading = false;
-      },
-      error: (err) => {
-        this.errorMsg = 'Impossible de charger les catégories.';
-        console.error('Load categories error', err);
-        this.loading = false;
-      }
-    });
-  }
+loadCategories() {
+  this.loading = true;
+  this.errorMsg = '';
+
+  this.pcService.listMine(0, 50, 'id,desc').subscribe({
+    next: (page) => {
+      // only MY categories come from /me
+      this.categories = page.content.map(c => ({ ...c, prestations: [] }));
+      this.loading = false;
+
+      // hydrate prestations per category
+      this.categories.forEach(c => this.loadPrestationsForCategory(c.id));
+    },
+    error: (err) => {
+      this.errorMsg = 'Impossible de charger vos catégories.';
+      console.error('Load my categories error', err);
+      this.loading = false;
+    }
+  });
+}
+
+loadPrestationsForCategory(categorieId: number) {
+  this.prestationService.getByCategorie(categorieId).subscribe({
+    next: (list) => {
+      const cat = this.categories.find(c => c.id === categorieId);
+      if (cat) cat.prestations = list ?? [];
+    },
+    error: err => console.error('Load prestations failed for category', categorieId, err)
+  });
+}
 
   onDelete() {
     this.confirmationService.confirm({
       accept: () => {
-        console.log('delete category TODO'); // wire delete() here when ready
+        console.log('delete category TODO');
       }
     });
   }
@@ -141,8 +158,8 @@ export class ConfigAgendaComponent implements OnInit {
     this.categoryDialogVisible = true;
   }
 
-  closeDialog() {
-    // CREATE category
+  saveCategoryAndClose() {
+    // CREATE
     if (this.categoryDialogVisible && this.newEntry) {
       const nom = this.nom?.trim();
       const description = this.description?.trim() || undefined;
@@ -163,7 +180,7 @@ export class ConfigAgendaComponent implements OnInit {
       }
     }
 
-    // UPDATE category
+    // UPDATE
     if (this.categoryDialogVisible && !this.newEntry && this.editingCategoryId != null) {
       const nom = this.nom?.trim();
       const description = (this.description ?? '').trim();
@@ -184,16 +201,67 @@ export class ConfigAgendaComponent implements OnInit {
       }
     }
 
-    // finally close both dialogs
     this.categoryDialogVisible = false;
-    this.prestationDialogVisible = false;
   }
 
   /** =================== Prestations =================== */
 
-  showPrestationDialog(type: 'new' | 'edit') {
-    this.newEntry = type === 'new';
-    // reset form
+  // open NEW
+  showPrestationDialog(mode: 'new', pre?: never) {
+    this.newEntry = true;
+    this.editingPrestationId = null;
+    this.editingPrestationCategoryId = null;
+
+    this.resetPrestationForm();
+
+    // load collaborators/resources on open
+    this.loadCollaboratorsAndResources();
+
+    this.prestationDialogVisible = true;
+  }
+
+  // open EDIT
+  editPrestation(prestation: PrestationRequest) {
+    this.newEntry = false;
+    this.editingPrestationId = prestation.id;
+    this.editingPrestationCategoryId = prestation.categorieId ?? null;
+
+    // prefill form
+    this.p_nom = prestation.nom ?? '';
+    this.p_description = prestation.description ?? '';
+    this.durationMinutes = prestation.durationMinutes ?? undefined;
+    this.preparationTimeMinutes = prestation.preparationTimeMinutes ?? undefined;
+    this.selectedCategorieId = prestation.categorieId;
+
+    // price mode derive
+    if (prestation.prixFixe != null) {
+      this.priceMode = 'fixe';
+      this.prixFixe = Number(prestation.prixFixe);
+      this.prixMin = undefined;
+      this.prixMax = undefined;
+    } else if (prestation.prixMin != null || prestation.prixMax != null) {
+      this.priceMode = 'range';
+      this.prixMin = prestation.prixMin != null ? Number(prestation.prixMin) : undefined;
+      this.prixMax = prestation.prixMax != null ? Number(prestation.prixMax) : undefined;
+      this.prixFixe = undefined;
+    } else {
+      this.priceMode = 'devis';
+      this.prixFixe = undefined;
+      this.prixMin = undefined;
+      this.prixMax = undefined;
+    }
+
+    // we can’t pre-select collaborators/resources ids unless backend returns them.
+    this.selectedCollaborators = [];
+    this.selectedResources = [];
+
+    // load collaborators/resources on open
+    this.loadCollaboratorsAndResources();
+
+    this.prestationDialogVisible = true;
+  }
+
+  private resetPrestationForm() {
     this.p_nom = '';
     this.p_description = '';
     this.visibilityType = 'reservante';
@@ -206,8 +274,9 @@ export class ConfigAgendaComponent implements OnInit {
     this.selectedCategorieId = undefined;
     this.selectedCollaborators = [];
     this.selectedResources = [];
+  }
 
-    // load collaborators/resources on open
+  private loadCollaboratorsAndResources() {
     this.collaborateurService.list(0, 100, 'id,desc').subscribe({
       next: res => {
         this.collaborators = res.content.map(c => ({
@@ -227,13 +296,9 @@ export class ConfigAgendaComponent implements OnInit {
       },
       error: err => console.error('Load resources failed', err)
     });
-
-    this.prestationDialogVisible = true;
   }
 
-  /** Build request body for backend from UI state */
   private buildPrestationPayload(): PrestationRequest {
-    // map visibility radio to your flags
     let visible = true;
     let validated = false;
     let hidden = false;
@@ -251,7 +316,6 @@ export class ConfigAgendaComponent implements OnInit {
         break;
     }
 
-    // set prices according to priceMode
     let prixFixe: number | undefined;
     let prixMin: number | undefined;
     let prixMax: number | undefined;
@@ -262,36 +326,34 @@ export class ConfigAgendaComponent implements OnInit {
       prixMin = this.prixMin ?? 0;
       prixMax = this.prixMax ?? 0;
     } else {
-      // devis: no price
       prixFixe = undefined;
       prixMin = undefined;
       prixMax = undefined;
     }
 
-    const payload: PrestationRequest = {
-      nom: this.p_nom?.trim(),
-      description: this.p_description?.trim(),
-      visible,
-      validated,
-      hidden,
-      showAsUnavailable,
-      prixFixe,
-      prixMin,
-      prixMax,
-      durationMinutes: this.durationMinutes,
-      preparationTimeMinutes: this.preparationTimeMinutes,
-      categorieId: this.selectedCategorieId,
-      collaborateursIds: this.selectedCollaborators,
-      ressourcesIds: this.selectedResources
-    };
-
-    return payload;
+    return {
+  nom: this.p_nom?.trim(),
+  description: this.p_description?.trim(),
+  visible,
+  validated,
+  hidden,
+  showAsUnavailable,
+  prixFixe,
+  prixMin,
+  prixMax,
+  durationMinutes: this.durationMinutes,
+  preparationTimeMinutes: this.preparationTimeMinutes,
+  categorieId: this.selectedCategorieId,
+  collaborateursIds: this.selectedCollaborators,
+  ressourcesIds: this.selectedResources,
+  id: 0,
+};
   }
 
+  /** CREATE or UPDATE */
   savePrestation() {
     const body = this.buildPrestationPayload();
 
-    // minimal validation
     if (!body.nom) {
       this.errorMsg = 'Le nom de la prestation est obligatoire.';
       return;
@@ -300,16 +362,95 @@ export class ConfigAgendaComponent implements OnInit {
       this.errorMsg = 'Le prix min ne peut pas dépasser le prix max.';
       return;
     }
+    if (!body.categorieId) {
+      this.errorMsg = 'Veuillez sélectionner une catégorie.';
+      return;
+    }
 
     this.errorMsg = '';
-    this.prestationService.create(body).subscribe({
+
+    // CREATE
+    if (this.newEntry) {
+      const catId = body.categorieId!;
+      this.prestationService.create(body).subscribe({
+        next: () => {
+          this.prestationDialogVisible = false;
+          this.loadPrestationsForCategory(catId);
+        },
+        error: (err) => {
+          console.error('Création prestation échouée', err);
+          this.errorMsg = 'Création de la prestation échouée.';
+        }
+      });
+      return;
+    }
+
+    // UPDATE
+    if (!this.newEntry && this.editingPrestationId != null) {
+      const catIdToRefresh = body.categorieId ?? this.editingPrestationCategoryId ?? undefined;
+      this.prestationService.update(this.editingPrestationId, body).subscribe({
+        next: () => {
+          this.prestationDialogVisible = false;
+          if (catIdToRefresh) this.loadPrestationsForCategory(catIdToRefresh);
+        },
+        error: (err) => {
+          console.error('Mise à jour prestation échouée', err);
+          this.errorMsg = 'Mise à jour de la prestation échouée.';
+        }
+      });
+    }
+  }
+
+  /** DUPLICATE 
+  duplicatePrestation(p: PrestationRequest) {
+    if (!p?.id) return;
+    const catId = p.categorieId ?? undefined;
+    this.prestationService.duplicate(p.id).subscribe({
       next: () => {
-        this.prestationDialogVisible = false;
+        if (catId) this.loadPrestationsForCategory(catId);
       },
       error: (err) => {
-        console.error('Création prestation échouée', err);
-        this.errorMsg = 'Création de la prestation échouée.';
+        console.error('Duplication échouée', err);
+        this.errorMsg = 'Duplication de la prestation échouée.';
       }
     });
+  }*/
+
+  /** DELETE */
+  deletePrestation(id: number, categorieId?: number) {
+    this.confirmationService.confirm({
+      accept: () => {
+        this.prestationService.delete(id).subscribe({
+          next: () => {
+            if (categorieId) this.loadPrestationsForCategory(categorieId);
+          },
+          error: (err) => {
+            console.error('Suppression échouée', err);
+            this.errorMsg = 'Suppression de la prestation échouée.';
+          }
+        });
+      }
+    });
+  }
+
+  /** Helpers for display */
+  formatDuration(min?: number | null): string {
+    if (!min && min !== 0) return '';
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    // 1h20
+    return h > 0 ? `${h}h${m ?? 0}` : `${m ?? 0}min`;
+  }
+
+  formatPrice(p: PrestationRequest): string {
+    if (p?.prixFixe != null) return `${p.prixFixe}`;
+    if (p?.prixMin != null) return `${p.prixMin}`;
+    return '';
+  }
+
+  /** Close both dialogs helper for old button */
+  closeDialog() {
+    this.categoryDialogVisible = false;
+    this.prestationDialogVisible = false;
   }
 }

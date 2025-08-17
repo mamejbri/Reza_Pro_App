@@ -1,4 +1,4 @@
-<div class="config-wrapper">
+<div class="config-wrapper p-4 space-y-6">
 
   <!-- Top actions -->
   <p-button
@@ -9,58 +9,63 @@
   </p-button>
 
   <!-- Intro card -->
-  <div class="card mt-4">
+  <div class="card mt-4 p-6 rounded-xl shadow-sm">
     <h3 class="text-xl font-medium">Gestion des catégories et des prestations</h3>
     <span class="text-base">Ici vous gérez vos catégories et prestations.</span>
-    <p-button
-      class="mt-3"
-      label="Ajouter une nouvelle catégorie"
-      severity="primary"
-      size="small"
-      (onClick)="showCategoryDialog('new')">
-    </p-button>
   </div>
 
   <!-- Loading / error / empty states -->
   <div *ngIf="loading" class="mt-3 text-sm opacity-80">Chargement…</div>
   <div *ngIf="!loading && errorMsg" class="mt-3 text-sm text-red-600">{{ errorMsg }}</div>
   <div *ngIf="!loading && !errorMsg && categories?.length === 0" class="mt-3 text-sm opacity-80">
-    Aucune catégorie pour le moment. Cliquez sur “Ajouter une nouvelle catégorie”.
+    Aucune catégorie pour le moment.
   </div>
 
-  <!-- Categories list (from backend) -->
-  <div class="card mt-4" *ngFor="let category of categories">
-    <div class="title-wrapper w-full">
-      <h4 class="text-xl font-medium">{{ category.nom }}</h4>
-      <div class="text-sm opacity-80" *ngIf="category.description">{{ category.description }}</div>
+  <!-- Categories list (with prestations) -->
+  <div class="card mt-4 p-5 rounded-xl shadow-sm" *ngFor="let category of categories">
+    <div class="w-full">
 
-      <div class="action-wrapper mt-2 flex gap-4 text-sm underline cursor-pointer">
-        <span (click)="selectedCategorieId = category.id; showPrestationDialog('new')">Ajouter une prestation</span>
-        <span (click)="showCategoryDialog('edit', category)">Modifier la catégorie</span>
-        <span (click)="onDelete()">Supprimer la catégorie</span>
+      <!-- Title + actions (all as spans on the SAME row) -->
+      <div class="flex justify-between items-center">
+        <h4 class="text-xl font-medium m-0">{{ category.nom }}</h4>
+
+        <div class="action-wrapper flex gap-4 text-sm underline cursor-pointer">
+          <span (click)="selectedCategorieId = category.id; showPrestationDialog('new')">Ajouter une prestation</span>
+          <span (click)="showCategoryDialog('edit', category)">Modifier la catégorie</span>
+          <span (click)="onDelete()">Supprimer la catégorie</span>
+        </div>
+      </div>
+
+      <!-- Prestations list -->
+      <div class="space-y-3 mt-4">
+        <div
+          *ngFor="let p of category.prestations"
+          class="bg-white rounded-lg shadow-sm p-4 flex justify-between items-center">
+
+          <div class="text-lg">
+            <span class="font-medium">{{ p.nom }}</span>
+            <span class="ml-2 text-gray-600">
+              {{ formatDuration(p.durationMinutes) }} · {{ formatPrice(p) }} Dhs
+            </span>
+          </div>
+
+          <div class="flex gap-3 text-sm underline cursor-pointer">
+            <span>Dupliquer</span>
+            <span (click)="editPrestation(p)">Modifier</span>
+            <span class="text-red-500" (click)="deletePrestation(p.id, category.id)">Supprimer</span>
+          </div>
+        </div>
+
+        <div *ngIf="!(category.prestations?.length)" class="text-sm opacity-70">
+          Aucune prestation pour cette catégorie.
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Delete confirm dialog -->
-<p-confirmdialog #cd>
-  <ng-template #headless let-message let-onAccept="onAccept" let-onReject="onReject">
-    <div class="flex flex-col p-4 rounded">
-      <span class="font-medium text-xl text-center block mb-2">Supprimer une catégorie</span>
-      <span class="font-medium text-lg block mb-2 mt-6">
-        Êtes-vous sûr de vouloir supprimer cette catégorie ?
-      </span>
-      <p class="m-0">
-        Cette action est irréversible. Toutes les prestations liées seront supprimées.
-      </p>
-      <div class="flex flex-col gap-2 mt-6">
-        <p-button label="Annuler la suppression" [outlined]="true" (onClick)="onReject()" styleClass="w-full"></p-button>
-        <p-button label="Supprimer" (onClick)="onAccept()" styleClass="w-full"></p-button>
-      </div>
-    </div>
-  </ng-template>
-</p-confirmdialog>
+<!-- Delete confirm dialog (shared) -->
+<p-confirmdialog></p-confirmdialog>
 
 <!-- Category dialog -->
 <p-dialog [(visible)]="categoryDialogVisible" [modal]="true" dismissableMask="true">
@@ -78,7 +83,7 @@
       <div class="flex flex-col gap-2 mt-6">
         <p-button
           [label]="newEntry ? 'Ajouter' : 'Modifier'"
-          (onClick)="closeDialog()"
+          (onClick)="saveCategoryAndClose()"
           styleClass="w-full">
         </p-button>
       </div>
@@ -87,7 +92,7 @@
 </p-dialog>
 
 <!-- Prestation dialog -->
-<p-dialog [(visible)]="prestationDialogVisible" [modal]="true" dismissableMask="true">
+<p-dialog [(visible)]="prestationDialogVisible" [modal]="true" dismissableMask="true" [style]="{width: '720px'}">
   <ng-template #headless>
     <div class="flex flex-col p-4 rounded">
       <span class="font-medium text-xl text-center block mb-2">
@@ -95,7 +100,6 @@
       </span>
 
       <div class="flex flex-col gap-5 mt-6 dialog-form-wrapper">
-
         <!-- Nom / Description -->
         <input type="text" pInputText placeholder="Nom" [(ngModel)]="p_nom" />
         <input type="text" pInputText placeholder="Description" [(ngModel)]="p_description" />

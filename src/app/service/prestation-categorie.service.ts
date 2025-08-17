@@ -49,18 +49,14 @@ export class PrestationCategorieService {
     return { headers, ...(extra ?? {}) };
   }
 
-  list(page = 0, size = 20, sort = 'id,desc'): Observable<Page<PrestationCategorieDTO>> {
-    const params = new HttpParams()
-      .set('page', page)
-      .set('size', size)
-      .set('sort', sort);
-
-    return this.http.get<Page<PrestationCategorieDTO>>(
-      this.baseUrl,
-      this.authOptions({ params })
-    );
-    }
-
+// prestation-categorie.service.ts
+listMine(page = 0, size = 50, sort = 'id,desc') {
+  const params = new HttpParams().set('page', page).set('size', size).set('sort', sort);
+  return this.http.get<Page<PrestationCategorieDTO>>(
+    `${this.baseUrl}/me`,   // ✅ /api/reza/prestation-categories/me
+    { params }
+  );
+}
   getById(id: number): Observable<PrestationCategorieDTO> {
     return this.http.get<PrestationCategorieDTO>(
       `${this.baseUrl}/${id}`,

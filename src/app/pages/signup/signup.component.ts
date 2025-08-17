@@ -36,7 +36,7 @@ export class SignupComponent {
   submitted = false;
   currentStep = 1;
 
-  // Dialogs (step 3)
+  // Dialogs (not used right now, but kept if you need later)
   showEssentielDialog = false;
   showProDialog = false;
 
@@ -99,9 +99,18 @@ export class SignupComponent {
   // ---------- Offer selection (step 3) ----------
   choosePlan(plan: PlanType): void {
     this.selectedPlan = plan;
-    this.showEssentielDialog = false;
-    this.showProDialog = false;
-    if (!this.type_paiement) this.type_paiement = 'MENSUEL';
+
+    // Default billing if not chosen yet
+    if (!this.type_paiement) {
+      this.type_paiement = 'MENSUEL';
+    }
+
+    // If you want to auto-advance to step 4, uncomment:
+    // this.currentStep = 4;
+
+    // If you want to persist immediately, call your API here.
+    // Example:
+    // this.http.post('/api/reza/subscriptions/choice', { plan, billing: this.type_paiement }).subscribe();
   }
 
   // Accepts optional param if your template calls submit(type)
@@ -132,19 +141,17 @@ export class SignupComponent {
       role: 'ROLE_PRO',           // adapte selon ton flux
       businessType: bt,           // RESTAURANT | SPA | ACTIVITY
       selectedPlan: this.selectedPlan,    // ESSENTIEL | PRO (si backend accepte)
-      billingCycle: this.type_paiement, // MENSUEL | ANNUEL (si backend accepte)
+      billingCycle: this.type_paiement,   // MENSUEL | ANNUEL (si backend accepte)
       statutJuridique: this.statut,
-      lieu:this.location,
+      lieu: this.location,
     };
 
     this.http.post('http://localhost:8080/api/reza/auth/register', registrationRequest)
       .subscribe({
         next: () => {
           // succès : le template affiche la confirmation (submitted == true)
-
         },
         error: (err) => {
-
           console.error('Registration failed', err);
           alert('Erreur lors de la création du compte');
           this.submitted = false;  // revenir au wizard si besoin
