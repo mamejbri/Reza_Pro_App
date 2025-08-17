@@ -5,8 +5,7 @@ import {
   SimpleChanges,
   ViewChildren,
   QueryList,
-  AfterViewInit,
-  TrackByFunction
+  AfterViewInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
@@ -14,9 +13,9 @@ import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import timeGridPlugin from '@fullcalendar/timegrid';
 
 interface EventItem {
-  title: string;
-  start: string; // 'YYYY-MM-DDTHH:mm:ss'
-  end: string;   // 'YYYY-MM-DDTHH:mm:ss'
+  title: string;           // 'Some title'
+  start: string;           // 'YYYY-MM-DDTHH:mm:ss'
+  end: string;             // 'YYYY-MM-DDTHH:mm:ss'
 }
 
 interface Collaborator {
@@ -93,9 +92,7 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
     const d = this.selectedDate;
     if (!d || !this.calendars || this.calendars.length === 0) return;
     this.calendars.forEach((calendarRef) => {
-      try {
-        calendarRef.getApi().gotoDate(d);
-      } catch { /* calendar not ready yet */ }
+      try { calendarRef.getApi().gotoDate(d); } catch { /* ignore */ }
     });
   }
 
