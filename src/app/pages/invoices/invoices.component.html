@@ -1,1 +1,166 @@
-<p>invoices works!</p>
+<!-- Summary cards -->
+<div class="cards">
+  <div class="card">
+    <div class="card-title">Total factures</div>
+    <div class="card-value">{{ totalCount }}</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Impayées</div>
+    <div class="card-value">{{ unpaidCount }}</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">En retard</div>
+    <div class="card-value danger">{{ overdueCount }}</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Montant total</div>
+    <div class="card-value">{{ totalAmount | currency:'EUR':'symbol':'1.0-0' }}</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="toolbar">
+  <span class="left">
+    <span class="field">
+      <i class="pi pi-search"></i>
+      <input pInputText type="text" [(ngModel)]="q" placeholder="Rechercher # / client…" />
+    </span>
+
+    <p-dropdown
+      [options]="statusOptions"
+      [(ngModel)]="status"
+      optionLabel="label"
+      optionValue="value"
+      appendTo="body"
+      styleClass="status-dd">
+    </p-dropdown>
+
+    <p-datepicker
+      [(ngModel)]="dateRange"
+      [showIcon]="true"
+      [inline]="false"
+      [selectOtherMonths]="true"
+      [touchUI]="false"
+      selectionMode="range"
+      placeholder="Période">
+    </p-datepicker>
+  </span>
+
+  <span class="right">
+    <button pButton type="button" (click)="createInvoice()" label="Nouvelle facture" icon="pi pi-plus"></button>
+  </span>
+</div>
+
+<!-- Table -->
+<p-table
+  [value]="filtered"
+  [paginator]="true"
+  [rows]="10"
+  [rowsPerPageOptions]="[10,25,50]"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="Affiche {first}-{last} sur {totalRecords}"
+  [responsive]="true"
+  styleClass="invoice-table">
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th pSortableColumn="number">#<p-sortIcon field="number"></p-sortIcon></th>
+      <th pSortableColumn="customer">Client<p-sortIcon field="customer"></p-sortIcon></th>
+      <th pSortableColumn="issueDate">Date émission<p-sortIcon field="issueDate"></p-sortIcon></th>
+      <th pSortableColumn="dueDate">Échéance<p-sortIcon field="dueDate"></p-sortIcon></th>
+      <th>Statut</th>
+      <th pSortableColumn="amount" class="right">Montant<p-sortIcon field="amount"></p-sortIcon></th>
+      <th class="right">Solde</th>
+      <th class="actions">Actions</th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="mono">
+        <a class="link" (click)="openPreview(row)">{{ row.number }}</a>
+      </td>
+      <td>{{ row.customer }}</td>
+      <td>{{ row.issueDate | date:'dd/MM/yyyy' }}</td>
+      <td>{{ row.dueDate | date:'dd/MM/yyyy' }}</td>
+      <td>
+        <p-tag
+          [severity]="statusSeverity(row.status)"
+          [value]="row.status === 'Draft' ? 'Brouillon'
+                    : row.status === 'Sent' ? 'Envoyée'
+                    : row.status === 'Paid' ? 'Payée'
+                    : row.status === 'Overdue' ? 'En retard'
+                    : 'Annulée'">
+        </p-tag>
+      </td>
+      <td class="right mono">{{ row.amount | currency:'EUR':'symbol':'1.2-2' }}</td>
+      <td class="right mono">{{ row.balance | currency:'EUR':'symbol':'1.2-2' }}</td>
+      <td class="actions">
+        <button pButton type="button" icon="pi pi-eye" (click)="openPreview(row)" class="p-button-text" pTooltip="Aperçu"></button>
+        <button pButton type="button" icon="pi pi-send" (click)="send(row)" class="p-button-text" pTooltip="Envoyer"></button>
+        <button pButton type="button" icon="pi pi-download" (click)="download(row)" class="p-button-text" pTooltip="Télécharger"></button>
+        <button pButton type="button" icon="pi pi-check" (click)="markPaid(row)" class="p-button-text" pTooltip="Marquer payée"></button>
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="8" class="empty">
+        Aucune facture ne correspond aux filtres.
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<!-- Preview dialog -->
+<p-dialog
+  [(visible)]="previewVisible"
+  [modal]="true"
+  [style]="{ width: '38rem', maxWidth: '90vw' }"
+  header="Aperçu facture"
+  (onHide)="closePreview()"
+  [draggable]="false"
+  [resizable]="false">
+  <ng-container *ngIf="selected as inv">
+    <div class="preview">
+      <div class="row">
+        <div>
+          <div class="label">Numéro</div>
+          <div class="value mono">{{ inv.number }}</div>
+        </div>
+        <div>
+          <div class="label">Statut</div>
+          <p-tag [severity]="statusSeverity(inv.status)" [value]="inv.status"></p-tag>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">Client</div>
+          <div class="value">{{ inv.customer }}</div>
+        </div>
+        <div>
+          <div class="label">Montant</div>
+          <div class="value mono">{{ inv.amount | currency:'EUR' }}</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">Émise le</div>
+          <div class="value">{{ inv.issueDate | date:'EEEE dd MMMM yyyy' }}</div>
+        </div>
+        <div>
+          <div class="label">Échéance</div>
+          <div class="value">{{ inv.dueDate | date:'EEEE dd MMMM yyyy' }}</div>
+        </div>
+      </div>
+
+      <div class="hint">✦ C’est une maquette. Branchez ici les lignes de facture, taxes, notes, etc.</div>
+    </div>
+  </ng-container>
+</p-dialog>

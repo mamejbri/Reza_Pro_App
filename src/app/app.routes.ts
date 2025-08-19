@@ -10,12 +10,14 @@ import { AnalyticsComponent } from './pages/analytics/analytics.component';
 import { ClientsComponent } from './pages/clients/clients.component';
 import { ReviewsComponent } from './pages/reviews/reviews.component';
 import { InvoicesComponent } from './pages/invoices/invoices.component';
+import { authGuard } from './service/auth/auth.guard';
 
 export const routes: Routes = [
     { path: 'login', component: LoginComponent },
     { path: 'signup', component: SignupComponent },
     {
         path: '',
+         canActivate: [authGuard],
         children: [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
             { path: 'dashboard', component: DashboardComponent },

@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { FullCalendarModule, FullCalendarComponent } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
 import timeGridPlugin from '@fullcalendar/timegrid';
+import { Dialog } from 'primeng/dialog';
 
 interface EventItem {
   title: string;
@@ -19,7 +20,7 @@ interface EventItem {
 @Component({
   selector: 'app-agenda-week-view',
   standalone: true,
-  imports: [CommonModule, FullCalendarModule],
+  imports: [CommonModule, FullCalendarModule, Dialog],
   templateUrl: './agenda-week-view.component.html',
   styleUrls: ['./agenda-week-view.component.scss']
 })
@@ -30,6 +31,10 @@ export class AgendaWeekViewComponent implements OnChanges {
   @ViewChild(FullCalendarComponent) calendarComponent!: FullCalendarComponent;
 
   calendarOptions!: CalendarOptions;
+
+  // Dialog state
+  dialogVisible = false;
+  clickedEvent: { title?: string; start?: string; end?: string } | null = null;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedDate'] || changes['collaborator']) {
@@ -43,7 +48,6 @@ export class AgendaWeekViewComponent implements OnChanges {
 
       this.calendarOptions = this.buildOptions(filteredEvents, startOfWeek);
 
-      // Navigate to the start of the week after options bind
       setTimeout(() => {
         this.calendarComponent?.getApi().gotoDate(startOfWeek);
       });
@@ -57,22 +61,32 @@ export class AgendaWeekViewComponent implements OnChanges {
       initialDate: initialDate.toISOString().split('T')[0],
       headerToolbar: false,
       slotMinTime: '08:00:00',
-      slotMaxTime: '20:00:00',
+      slotMaxTime: '23:00:00',
       height: 634,
       events,
       allDaySlot: false,
       dayHeaders: true,
       firstDay: 1,
       hiddenDays: [],
-      dayHeaderFormat: {
-        weekday: 'short',
-        day: '2-digit',
-        month: '2-digit'
+      dayHeaderFormat: { weekday: 'short', day: '2-digit', month: '2-digit' },
+      slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+
+      // Native tooltip
+      eventDidMount: (info) => {
+        const start = info.event.start ? this.fmtTime(info.event.start) : '';
+        const end = info.event.end ? this.fmtTime(info.event.end) : '';
+        const tip = `${info.event.title}\n${start} – ${end}`;
+        (info.el as HTMLElement).setAttribute('title', tip);
       },
-      slotLabelFormat: {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
+
+      // Dialog on click
+      eventClick: (arg) => {
+        this.clickedEvent = {
+          title: arg.event.title,
+          start: arg.event.start?.toISOString(),
+          end: arg.event.end?.toISOString()
+        };
+        this.dialogVisible = true;
       }
     };
   }
@@ -91,5 +105,9 @@ export class AgendaWeekViewComponent implements OnChanges {
     end.setDate(start.getDate() + 6);
     end.setHours(23, 59, 59, 999);
     return end;
+  }
+
+  private fmtTime(d: Date): string {
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   }
 }

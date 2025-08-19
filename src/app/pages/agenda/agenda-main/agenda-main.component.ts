@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
 import { Dialog } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
@@ -15,11 +14,11 @@ import { CollaborateurService } from '../../../service/collaborateur.service';
 import { ReservationService } from '../../../service/reservation.service';
 
 interface EventItem {
-  title: string;              // shown on calendar
+  title: string;
   start: string;              // 'YYYY-MM-DDTHH:mm:ss'
   end: string;                // 'YYYY-MM-DDTHH:mm:ss'
+  extendedProps?: any;        // for dialog / tooltip / conflict flag
 }
-
 interface Collaborator {
   id: number;
   name: string;
@@ -44,6 +43,7 @@ export class AgendaMainComponent implements OnInit {
   selectedCollaboratorIndex = 0;
 
   collaborators: Collaborator[] = [];
+  private readonly SINGLE_CAL_ID = -1;
 
   constructor(
     private reservationService: ReservationService,
@@ -51,36 +51,16 @@ export class AgendaMainComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    console.log('[AgendaMain] ngOnInit -> load collaborators & events');
     this.loadCollaboratorsAndEvents();
   }
 
-  // UI handlers
   showDialog(): void { this.visible = true; }
+  onDateSelected(): void { this.visible = false; this.loadCollaboratorsAndEvents(); }
+  onCollaboratorChange(): void {}
+  switchToDayView(): void { this.viewMode = 'day'; this.loadCollaboratorsAndEvents(); }
+  switchToWeekView(): void { this.viewMode = 'week'; this.loadCollaboratorsAndEvents(); }
 
-  onDateSelected(): void {
-    this.visible = false;
-    console.log('[AgendaMain] date selected:', this.selectedDate);
-    this.loadCollaboratorsAndEvents();
-  }
-
-  onCollaboratorChange(): void {
-    console.log('[AgendaMain] collaborator changed index:', this.selectedCollaboratorIndex);
-  }
-
-  switchToDayView(): void {
-    this.viewMode = 'day';
-    console.log('[AgendaMain] switchToDayView');
-    this.loadCollaboratorsAndEvents();
-  }
-
-  switchToWeekView(): void {
-    this.viewMode = 'week';
-    console.log('[AgendaMain] switchToWeekView');
-    this.loadCollaboratorsAndEvents();
-  }
-
-  // date helpers
+  // ── Date helpers
   getStartOfWeek(date: Date): Date {
     const day = date.getDay();
     const diff = day === 0 ? -6 : 1 - day;
@@ -89,54 +69,46 @@ export class AgendaMainComponent implements OnInit {
     start.setHours(0, 0, 0, 0);
     return start;
   }
-
   getEndOfWeek(start: Date): Date {
     const end = new Date(start);
     end.setDate(start.getDate() + 6);
     end.setHours(23, 59, 59, 999);
     return end;
   }
-
   private toIsoDate(d: Date): string {
-    // force UTC midnight to avoid TZ shifts when slicing to YYYY-MM-DD
     const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     return dt.toISOString().slice(0, 10);
   }
 
-  // data loading
+  // ── Loaders
   private loadCollaboratorsAndEvents(): void {
-    console.log('[AgendaMain] loading collaborators…');
-
-    // IMPORTANT: pass '' (empty string) not undefined, so HttpParams doesn't inject 'undefined' or drop the param
     this.collaborateurService.options('', 200).subscribe({
       next: (opts: Option[]) => {
-        console.log('[AgendaMain] collaborators options response:', opts);
-
         const prevId = this.collaborators[this.selectedCollaboratorIndex]?.id ?? null;
 
-        this.collaborators = (opts ?? []).map(o => ({
-          id: o.id!,
-          name: o.label!,
-          events: []
+        const fromOptions = (opts ?? []).map<Collaborator>(o => ({
+          id: o.id!, name: o.label!, events: []
         }));
 
-        if (this.collaborators.length === 0) {
-          this.selectedCollaboratorIndex = 0;
-          console.warn('[AgendaMain] no collaborators found');
-          return;
-        }
+        this.collaborators = fromOptions.length > 0
+          ? fromOptions
+          : [{ id: this.SINGLE_CAL_ID, name: 'Agenda', events: [] }];
 
-        const idx = prevId
-          ? this.collaborators.findIndex(c => c.id === prevId)
-          : 0;
-        this.selectedCollaboratorIndex = idx >= 0 ? idx : 0;
+        if (this.collaborators.length > 0) {
+          const idx = prevId ? this.collaborators.findIndex(c => c.id === prevId) : 0;
+          this.selectedCollaboratorIndex = idx >= 0 ? idx : 0;
+        } else {
+          this.selectedCollaboratorIndex = 0;
+        }
 
         const { from, to } = this.getRangeForCurrentView();
         this.loadReservations(from, to);
       },
-      error: (err: unknown) => {
-        console.error('[AgendaMain] collaborators load failed', err);
-        this.collaborators = [];
+      error: () => {
+        // still render empty calendar
+        this.collaborators = [{ id: this.SINGLE_CAL_ID, name: 'Agenda', events: [] }];
+        const { from, to } = this.getRangeForCurrentView();
+        this.loadReservations(from, to);
       }
     });
   }
@@ -144,68 +116,153 @@ export class AgendaMainComponent implements OnInit {
   private getRangeForCurrentView(): { from: string; to: string } {
     if (this.viewMode === 'day') {
       const d = new Date(this.selectedDate);
-      const range = { from: this.toIsoDate(d), to: this.toIsoDate(d) };
-      console.log('[AgendaMain] day range', range);
-      return range;
+      return { from: this.toIsoDate(d), to: this.toIsoDate(d) };
     }
     const start = this.getStartOfWeek(this.selectedDate);
     const end = this.getEndOfWeek(start);
-    const range = { from: this.toIsoDate(start), to: this.toIsoDate(end) };
-    console.log('[AgendaMain] week range', range);
-    return range;
+    return { from: this.toIsoDate(start), to: this.toIsoDate(end) };
   }
 
   private loadReservations(from: string, to: string): void {
-    console.log('[AgendaMain] loading reservations…', { from, to });
     this.reservationService
-      .listMine(0, 1000, 'dateReservation,asc', from, to, undefined) // omit statut filter
+      .listMine(0, 1000, 'dateReservation,asc', from, to, undefined)
       .subscribe({
         next: (pg: Page<ReservationListItem>) => {
           const items = pg?.content ?? [];
-          console.log('[AgendaMain] reservations response items:', items.length);
           this.mapReservationsToCollaborators(items);
         },
-        error: (err: unknown) => {
-          console.error('[AgendaMain] reservations load failed', err);
+        error: () => {
           this.collaborators = this.collaborators.map(c => ({ ...c, events: [] }));
         }
       });
   }
 
+  // ── Mapping + conflict detection
   private mapReservationsToCollaborators(items: ReservationListItem[]): void {
-    const byId = new Map<number, Collaborator>();
-    this.collaborators.forEach(c => byId.set(c.id, { ...c, events: [] }));
-
-    for (const r of items) {
-      // Your DTO must expose the staff/collaborator id (adjust property name if different)
-      const collabId = (r as any).collaborateurId as number | undefined;
-      if (!collabId) continue;
-
-      if (!byId.has(collabId)) {
-        byId.set(collabId, { id: collabId, name: `#${collabId}`, events: [] });
-      }
-
-      const start = `${r.dateReservation}T${r.heureDebut}:00`;
-      const end = r.heureFin
-        ? `${r.dateReservation}T${r.heureFin}:00`
-        : this.addMinutesIso(start, (r as any).prestationDurationMinutes ?? 0);
-
-      const titleParts = [
-        (r as any).prestationNom,
-        [r.clientNom, r.clientPrenom].filter(Boolean).join(' ')
-      ].filter(Boolean);
-
-      byId.get(collabId)!.events.push({
-        title: titleParts.join(' — '),
-        start,
-        end
-      });
+    const singleMode = this.collaborators.length === 1 && this.collaborators[0].id === this.SINGLE_CAL_ID;
+    if (singleMode) {
+      const allEvents = items.map((r) => this.toEvent(r)).filter((e): e is EventItem => !!e);
+      this.collaborators = [{
+        id: this.SINGLE_CAL_ID,
+        name: this.collaborators[0].name,
+        events: this.markConflicts(allEvents)
+      }];
+      return;
     }
 
-    this.collaborators = Array.from(byId.values());
-    console.log('[AgendaMain] collaborators mapped with events:', this.collaborators);
+    const UNASSIGNED_ID = -9999;
+    const byId = new Map<number, Collaborator>();
+    this.collaborators.forEach(c => byId.set(c.id, { ...c, events: [] }));
+    byId.set(UNASSIGNED_ID, { id: UNASSIGNED_ID, name: 'Sans collaborateur', events: [] });
+
+    for (const r of items) {
+      const collabId = this.getCollaboratorId(r);
+      const key = (collabId != null && byId.has(collabId)) ? collabId : UNASSIGNED_ID;
+      const evt = this.toEvent(r);
+      if (evt) byId.get(key)!.events.push(evt);
+    }
+
+    // mark overlaps per collaborator bucket
+    const ordered: Collaborator[] = [];
+    for (const c of this.collaborators) {
+      const bucket = byId.get(c.id)!;
+      bucket.events = this.markConflicts(bucket.events);
+      ordered.push(bucket);
+    }
+    const unassigned = byId.get(UNASSIGNED_ID)!;
+    if (unassigned.events.length) {
+      unassigned.events = this.markConflicts(unassigned.events);
+      ordered.push(unassigned);
+    }
+
+    this.collaborators = ordered;
   }
 
+  private markConflicts(events: EventItem[]): EventItem[] {
+    if (events.length <= 1) return events;
+
+    // clone shallow to avoid mutating original references
+    const arr = events.map(e => ({ ...e, extendedProps: { ...(e.extendedProps || {}) } }));
+
+    // sort by start time
+    arr.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+
+    // sweep-line: if current.start < prev.end => conflict
+    let prevEnd = new Date(arr[0].end).getTime();
+    for (let i = 1; i < arr.length; i++) {
+      const curStart = new Date(arr[i].start).getTime();
+      if (curStart < prevEnd) {
+        // mark this and previous as conflict (backtrack to mark overlapping chain)
+        arr[i].extendedProps.conflict = true;
+        arr[i - 1].extendedProps.conflict = true;
+      }
+      prevEnd = Math.max(prevEnd, new Date(arr[i].end).getTime());
+    }
+    return arr;
+  }
+
+  private getCollaboratorId(r: any): number | undefined {
+    return r?.collaborateurId ?? r?.collaboratorId ?? r?.employeId ?? r?.staffId ?? undefined;
+  }
+  private collaboratorNameById(id?: number): string | undefined {
+    if (id == null) return undefined;
+    return this.collaborators.find(c => c.id === id)?.name;
+  }
+  private makeTitle(r: any): string {
+    const parts = [
+      r?.prestationNom,
+      [r?.clientNom, r?.clientPrenom].filter(Boolean).join(' ')
+    ].filter(Boolean);
+    return parts.join(' — ');
+  }
+
+  private toEvent(r: ReservationListItem): EventItem | null {
+    const date = (r as any).dateReservation as string | undefined;
+    const hStart = (r as any).heureDebut as string | undefined;
+    const hEnd   = (r as any).heureFin as string | undefined;
+    if (!date || !hStart) return null;
+
+    const startHms = this.toHms(hStart);
+    const start = `${date}T${startHms}`;
+
+    const durationMinRaw = (r as any).prestationDurationMinutes ?? (r as any).durationMinutes ?? 30;
+    const durationMin = Number.isFinite(+durationMinRaw) ? +durationMinRaw : 30;
+    const end = hEnd ? `${date}T${this.toHms(hEnd)}` : this.addMinutesIso(start, durationMin);
+
+    const collabId = this.getCollaboratorId(r);
+
+    const ep = {
+      reservationId: (r as any).id,
+      dateReservation: date,
+      heureDebut: startHms,
+      heureFin: hEnd ? this.toHms(hEnd) : undefined,
+      durationMinutes: durationMin,
+      statut: (r as any).statut,
+      prestationNom: (r as any).prestationNom,
+      clientNom: (r as any).clientNom,
+      clientPrenom: (r as any).clientPrenom,
+      clientPhone: (r as any).clientNumeroTelephone ?? (r as any).clientTelephone ?? (r as any).clientPhone,
+      collaborateurId: collabId,
+      collaborateurName: this.collaboratorNameById(collabId)
+    };
+
+    const evt: EventItem = { title: this.makeTitle(r), start, end, extendedProps: ep };
+
+    // ensure end > start
+    if (new Date(evt.end).getTime() <= new Date(evt.start).getTime()) {
+      evt.end = this.addMinutesIso(evt.start, 30);
+    }
+    return evt;
+  }
+
+  private toHms(t?: string): string {
+    if (!t) return '00:00:00';
+    const s = t.trim();
+    const m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (!m) return s.length === 8 ? s : (s.length === 5 ? `${s}:00` : '00:00:00');
+    const hh = m[1].padStart(2, '0'); const mm = m[2]; const ss = m[3] ?? '00';
+    return `${hh}:${mm}:${ss}`;
+  }
   private addMinutesIso(startIso: string, minutes: number): string {
     if (!minutes) return startIso;
     const d = new Date(startIso);

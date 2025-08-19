@@ -1,43 +1,67 @@
 <div class="dashboard-wrapper">
-    <div class="header-wrapper">
-        <div class="title-wrapper">
-            <h3 class="text-2xl font-semibold">
-            Bonjour {{ responsablePrenom }} {{ responsableNom }} 
-            </h3>
-            <h2 class="text-2xl font-semibold">
-            {{ etablissementNom }}
-            </h2>            
-            <span class="text-xl font-medium">Qu’est ce qu’on a aujourd’hui ?</span>
-        </div>
-        <div class="time-wrapper">
-            <div class="icon-wrapper">
-                <i class="pi pi-clock"></i>
-            </div>
-           <div class="text-wrapper">
-  <span class="text-base font-medium">{{ currentDateTime | date: 'EEE d MMM y' }}</span>
-  <span class="text-base font-medium">{{ currentDateTime | date: 'HH:mm:ss' }}</span>
-</div>
-        </div>
+  <!-- Header -->
+  <div class="header-wrapper">
+    <div class="title-wrapper">
+      <h3 class="etab-title">{{ etablissementNom }}</h3>
+      <div class="resp-line">
+        Responsable:
+        <strong>{{ responsablePrenom }} {{ responsableNom }}</strong>
+      </div>
     </div>
-    <div class="cards-wrapper">
-        <div class="card">
-            <span class="text-lg font-semibold">Liste d’attente</span>
-            <span class="text-3xl font-semibold">4</span>
-        </div>
 
-        <div class="card">
-            <span class="text-lg font-semibold">Votre prochaine REZA</span>
-            <span class="text-3xl font-semibold">à 13h30</span>
+    <div class="time-wrapper">
+      <div class="text-wrapper">
+        <div class="date-line">
+          {{ currentDateTime | date: 'EEEE dd MMMM yyyy' }}
         </div>
-
-        <div class="card">
-            <span class="text-lg font-semibold">Prochaine perstation</span>
-            <span class="text-3xl font-semibold">Brushuing</span>
+        <div class="time-line">
+          {{ currentDateTime | date: 'HH:mm:ss' }}
         </div>
-
-        <div class="card">
-            <span class="text-lg font-semibold">Nombre de REZA Aujourd’hui</span>
-            <span class="text-3xl font-semibold">19</span>
-        </div>
+      </div>
     </div>
+  </div>
+    <div><span>Qu'est qu'on a aujourd’hui ? </span></div>
+
+  <!-- Cards -->
+  <div class="cards-wrapper">
+    <!-- 1) Liste d’attente -->
+    <div class="card">
+      <span class="text-lg font-semibold">Liste d’attente</span>
+      <span class="text-3xl font-semibold">{{ waitingCount }}</span>
+    </div>
+
+    <!-- 2) Votre prochaine REZA -->
+    <div class="card">
+      <span class="text-lg font-semibold">Votre prochaine REZA</span>
+
+      <ng-container *ngIf="hasNext; else noNextTpl">
+        <span class="text-3xl font-semibold">
+          {{ nextTime }}
+        </span>
+        <small class="muted">
+          {{ nextPrestation }}
+          <span *ngIf="nextClient"> • {{ nextClient }}</span>
+        </small>
+      </ng-container>
+
+      <ng-template #noNextTpl>
+        <span class="text-3xl font-semibold">—</span>
+        <small class="muted">Aucune réservation à venir aujourd’hui</small>
+      </ng-template>
+    </div>
+
+    <!-- 3) Prochaine prestation -->
+    <div class="card">
+      <span class="text-lg font-semibold">Prochaine prestation</span>
+      <span class="text-3xl font-semibold">
+        {{ nextPrestation }}
+      </span>
+    </div>
+
+    <!-- 4) Nombre de REZA Aujourd’hui -->
+    <div class="card">
+      <span class="text-lg font-semibold">Nombre de REZA Aujourd’hui</span>
+      <span class="text-3xl font-semibold">{{ reservationsTodayCount }}</span>
+    </div>
+  </div>
 </div>

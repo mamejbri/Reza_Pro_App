@@ -1,6 +1,54 @@
-.tab-buttons {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
+:host { display: block; }
+
+.agenda-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Same pill style as your other page */
+.pillbar {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pill {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #f3f4f6;           /* light gray */
+  color: #111827;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.05) inset;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .15s ease, color .15s ease, transform .02s ease;
+
+  &:hover { background: #eeeeee; }
+  &:active { transform: translateY(1px); }
+
+  &.active {
+    background: #f27c2d;        /* your orange */
+    color: #fff;
+    box-shadow: 0 0 0 1px #f27c2d inset;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(242,124,45,0.35);
+    outline-offset: 2px;
+  }
+}
+
+.pill-icon {
+  font-size: 1rem;              /* PrimeIcons friendly */
+  line-height: 1;
+}
+
+.agenda-body {
+  background: transparent;
 }

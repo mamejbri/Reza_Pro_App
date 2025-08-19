@@ -32,6 +32,7 @@ onLogin() {
       .subscribe({
         next: (response) => {
       localStorage.setItem('token', response.token);   // <- must run
+      console.log(response.token)
       this.router.navigate(['/dashboard']);
         },
         error: (err) => {

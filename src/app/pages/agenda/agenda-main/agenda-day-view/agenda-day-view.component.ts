@@ -11,11 +11,12 @@ import { CommonModule } from '@angular/common';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import timeGridPlugin from '@fullcalendar/timegrid';
+import { Dialog } from 'primeng/dialog';
 
 interface EventItem {
-  title: string;           // 'Some title'
-  start: string;           // 'YYYY-MM-DDTHH:mm:ss'
-  end: string;             // 'YYYY-MM-DDTHH:mm:ss'
+  title: string;            // display title
+  start: string;            // 'YYYY-MM-DDTHH:mm:ss'
+  end: string;              // 'YYYY-MM-DDTHH:mm:ss'
 }
 
 interface Collaborator {
@@ -26,7 +27,7 @@ interface Collaborator {
 @Component({
   selector: 'app-agenda-day-view',
   standalone: true,
-  imports: [CommonModule, FullCalendarModule],
+  imports: [CommonModule, FullCalendarModule, Dialog],
   templateUrl: './agenda-day-view.component.html',
   styleUrls: ['./agenda-day-view.component.scss'],
 })
@@ -38,8 +39,16 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
 
   calendarOptionsList: CalendarOptions[] = [];
 
+  // Dialog state (opened on click)
+  dialogVisible = false;
+  clickedEvent: {
+    title?: string;
+    start?: string;
+    end?: string;
+    resource?: string;
+  } | null = null;
+
   ngAfterViewInit(): void {
-    // When calendars get created/recreated, position them on selected day
     this.calendars.changes.subscribe(() => this.gotoSelectedDateOnAll());
     this.gotoSelectedDateOnAll();
   }
@@ -56,13 +65,13 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
 
     this.calendarOptionsList = this.collaborators.map((collab) => {
       const eventsForDay: EventInput[] = (collab.events ?? [])
-        // compare strings to avoid TZ issues
         .filter(e => (e.start ?? '').slice(0, 10) === day)
         .map(e => ({ title: e.title, start: e.start, end: e.end }));
 
       return this.buildOptions({
         events: eventsForDay,
-        initialDate: day
+        initialDate: day,
+        resourceName: collab.name
       });
     });
   }
@@ -70,9 +79,11 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
   private buildOptions({
     events,
     initialDate,
+    resourceName
   }: {
     events: EventInput[];
     initialDate: string;
+    resourceName: string;
   }): CalendarOptions {
     return {
       plugins: [timeGridPlugin],
@@ -82,9 +93,26 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
       allDaySlot: false,
       dayHeaders: false,
       slotMinTime: '08:00:00',
-      slotMaxTime: '20:00:00',
+      slotMaxTime: '23:00:00',
       height: 590,
-      events
+      events,
+      // Native tooltip on hover
+      eventDidMount: (info) => {
+        const start = info.event.start ? this.fmtTime(info.event.start) : '';
+        const end = info.event.end ? this.fmtTime(info.event.end) : '';
+        const tip = `${info.event.title}\n${start} – ${end}`;
+        (info.el as HTMLElement).setAttribute('title', tip);
+      },
+      // Dialog on click
+      eventClick: (arg) => {
+        this.clickedEvent = {
+          title: arg.event.title,
+          start: arg.event.start?.toISOString(),
+          end: arg.event.end?.toISOString(),
+          resource: resourceName
+        };
+        this.dialogVisible = true;
+      }
     };
   }
 
@@ -92,7 +120,7 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
     const d = this.selectedDate;
     if (!d || !this.calendars || this.calendars.length === 0) return;
     this.calendars.forEach((calendarRef) => {
-      try { calendarRef.getApi().gotoDate(d); } catch { /* ignore */ }
+      try { calendarRef.getApi().gotoDate(d); } catch {}
     });
   }
 
@@ -101,5 +129,12 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${dd}`;
+  }
+
+  private fmtTime(d: Date): string {
+    // 24h HH:mm
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    // if you prefer Angular date pipe, you could store toISOString() and use in template;
+    // but native formatting is fine for the tooltip.
   }
 }

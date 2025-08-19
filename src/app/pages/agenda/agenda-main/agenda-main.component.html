@@ -18,8 +18,9 @@
     }}
   </button>
 
+  <!-- Only meaningful in week mode with multiple collaborators -->
   <select
-    *ngIf="viewMode === 'week'"
+    *ngIf="viewMode === 'week' && collaborators.length > 1"
     [(ngModel)]="selectedCollaboratorIndex"
     (change)="onCollaboratorChange()"
     class="action-button">
@@ -36,7 +37,7 @@
 </app-agenda-day-view>
 
 <app-agenda-week-view
-  *ngIf="viewMode === 'week' && collaborators.length"
+  *ngIf="viewMode === 'week'"
   [collaborator]="collaborators[selectedCollaboratorIndex]"
   [selectedDate]="selectedDate">
 </app-agenda-week-view>

@@ -1,23 +1,50 @@
 <div class="config-wrapper">
-    <div class="card">
-        <div class="prestation-wrapper w-full" *ngFor="let collaborator of collaborators">
-            <div class="text-wrapper">
-                <span class="text-lg font-semibold">Collaborateur :</span>
-                <span class="text-lg">{{ collaborator.name }}</span>
-                <span class="font-semibold">{{ collaborator.date }}</span>
-                <span class="font-semibold">{{ collaborator.time }}</span>
-                <span class="font-semibold">[{{ collaborator.duration }}min]</span>
-
-                <div class="action-wrapper">
-                    <span>Prestation</span>
-                    <span>Ressource</span>
-                </div>
-            </div>
-            <div class="action-wrapper">
-                <p-button type="button" label="Refuser" variant="outlined" severity="primary" size="small"
-                    class="tiny"></p-button>
-                <p-button type="button" label="Accepter" severity="primary" size="small" class="tiny" />
-            </div>
-        </div>
+  <div class="card">
+    <!-- Empty state -->
+    <div *ngIf="!loading && items.length === 0" class="empty">
+      Aucune réservation en attente.
     </div>
+
+    <!-- List -->
+    <div
+      class="prestation-wrapper w-full"
+      *ngFor="let item of items; trackBy: trackById">
+      <div class="text-wrapper">
+        <span class="text-lg font-semibold">Collaborateur :</span>
+        <span class="text-lg">{{ item.collaborateur || '-' }}</span>
+
+        <span class="font-semibold">{{ item.date | date:'dd/MM/yyyy' }}</span>
+        <span class="font-semibold">{{ item.time.slice(0,5) }}</span>
+        <span class="font-semibold" *ngIf="item.durationMin">[{{ item.durationMin }}min]</span>
+
+        <div class="action-wrapper meta">
+          <span *ngIf="item.prestation">Prestation: {{ item.prestation }}</span>
+          <span>Client: {{ item.client }}</span>
+        </div>
+      </div>
+
+      <div class="action-wrapper">
+        <p-button
+          type="button"
+          label="Refuser"
+          variant="outlined"
+          severity="danger"
+          size="small"
+          class="tiny"
+          [disabled]="workingId === item.id || loading"
+          (onClick)="reject(item)">
+        </p-button>
+
+        <p-button
+          type="button"
+          label="Accepter"
+          severity="primary"
+          size="small"
+          class="tiny"
+          [disabled]="workingId === item.id || loading"
+          (onClick)="accept(item)">
+        </p-button>
+      </div>
+    </div>
+  </div>
 </div>
