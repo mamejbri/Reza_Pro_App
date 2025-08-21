@@ -1,1 +1,220 @@
-<p>sms-email works!</p>
+<!-- Top KPI cards -->
+<div class="cards">
+  <div class="card">
+    <div class="card-title">Crédits SMS</div>
+    <div class="card-value">{{ smsBalance | number }}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Crédits Email</div>
+    <div class="card-value">{{ emailCredits | number }}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Délivrabilité (Email)</div>
+    <div class="card-value">{{ deliverabilityPct | number:'1.0-1' }}%</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Bounce</div>
+    <div class="card-value danger">{{ bouncePct | number:'1.0-1' }}%</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tab-strip">
+  <button pButton type="button"
+          (click)="setTab('sms')"
+          [class.active]="isActive('sms')"
+          icon="pi pi-comment"
+          label="Campagne SMS"></button>
+
+  <button pButton type="button"
+          (click)="setTab('email')"
+          [class.active]="isActive('email')"
+          icon="pi pi-envelope"
+          label="Campagne Email"></button>
+
+  <button pButton type="button"
+          (click)="setTab('history')"
+          [class.active]="isActive('history')"
+          icon="pi pi-clock"
+          label="Historique"></button>
+</div>
+
+<!-- SMS TAB -->
+<div class="panel" *ngIf="isActive('sms')">
+  <div class="form-grid">
+    <div class="field">
+      <label>Expéditeur</label>
+      <input pInputText [(ngModel)]="smsFrom" placeholder="Nom expéditeur (11 chars max)" />
+    </div>
+
+    <div class="field">
+      <label>Destinataires</label>
+      <p-chips [(ngModel)]="smsTo" separator="," placeholder="+33..., +216..."></p-chips>
+      <small class="hint">Saisir des numéros séparés par des virgules ou Entrée.</small>
+    </div>
+
+    <div class="field col-12">
+      <label>Message</label>
+      <textarea pInputTextarea [(ngModel)]="smsMessage" rows="5" placeholder="Votre message SMS…"></textarea>
+      <div class="sms-meter">
+        <span>{{ smsChars }} caractères</span>
+        <span>•</span>
+        <span>{{ smsSegments }} segment(s)</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="inline">
+        <p-inputSwitch [(ngModel)]="smsSchedule"></p-inputSwitch>
+        <span>Programmer l’envoi</span>
+      </div>
+      <p-datepicker
+        [(ngModel)]="smsScheduleAt"
+        [showTime]="true"
+        hourFormat="24"
+        iconDisplay="input"
+        [disabled]="!smsSchedule"
+        placeholder="Date & heure">
+      </p-datepicker>
+    </div>
+
+    <div class="actions">
+      <span class="test">
+        <input pInputText [(ngModel)]="smsTestNumber" placeholder="Numéro test" />
+        <button pButton type="button" label="Envoyer test" (click)="sendSmsTest()" class="p-button-outlined"></button>
+      </span>
+
+      <span class="send">
+        <button pButton type="button" label="Aperçu" icon="pi pi-eye" class="p-button-text" (click)="openSmsPreview()"></button>
+        <button pButton type="button" label="Programmer" icon="pi pi-clock" (click)="scheduleSms()" [disabled]="!smsSchedule || !smsScheduleAt"></button>
+        <button pButton type="button" label="Envoyer maintenant" icon="pi pi-send" (click)="sendSmsNow()" severity="primary"></button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL TAB -->
+<div class="panel" *ngIf="isActive('email')">
+  <div class="form-grid">
+    <div class="row two">
+      <div class="field">
+        <label>Nom expéditeur</label>
+        <input pInputText [(ngModel)]="emailFromName" />
+      </div>
+      <div class="field">
+        <label>Email expéditeur</label>
+        <input pInputText [(ngModel)]="emailFromEmail" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Destinataires</label>
+      <p-chips [(ngModel)]="emailTo" separator="," placeholder="email1@…, email2@…"></p-chips>
+    </div>
+
+    <div class="field">
+      <label>Objet</label>
+      <input pInputText [(ngModel)]="emailSubject" placeholder="Objet du mail" />
+    </div>
+
+    <div class="field">
+      <label>Template</label>
+      <p-dropdown [options]="emailTemplates" [(ngModel)]="emailTemplate" optionLabel="label" optionValue="value" appendTo="body"></p-dropdown>
+    </div>
+
+    <div class="field col-12">
+      <label>Contenu</label>
+      <textarea pInputTextarea [(ngModel)]="emailBody" rows="8" placeholder="HTML ou texte…"></textarea>
+      <small class="hint">Éditeur simple pour la maquette. Remplacer plus tard par un éditeur riche.</small>
+    </div>
+
+    <div class="row">
+      <div class="inline">
+        <p-inputSwitch [(ngModel)]="emailSchedule"></p-inputSwitch>
+        <span>Programmer l’envoi</span>
+      </div>
+      <p-datepicker
+        [(ngModel)]="emailScheduleAt"
+        [showTime]="true"
+        hourFormat="24"
+        iconDisplay="input"
+        [disabled]="!emailSchedule"
+        placeholder="Date & heure">
+      </p-datepicker>
+    </div>
+
+    <div class="actions">
+      <span class="test">
+        <input pInputText [(ngModel)]="emailTestAddress" placeholder="Adresse test" />
+        <button pButton type="button" label="Envoyer test" (click)="sendEmailTest()" class="p-button-outlined"></button>
+      </span>
+
+      <span class="send">
+        <button pButton type="button" label="Aperçu" icon="pi pi-eye" class="p-button-text" (click)="openEmailPreview()"></button>
+        <button pButton type="button" label="Programmer" icon="pi pi-clock" (click)="scheduleEmail()" [disabled]="!emailSchedule || !emailScheduleAt"></button>
+        <button pButton type="button" label="Envoyer maintenant" icon="pi pi-send" (click)="sendEmailNow()" severity="primary"></button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY TAB -->
+<div class="panel" *ngIf="isActive('history')">
+  <p-table [value]="history" [paginator]="true" [rows]="8" styleClass="hist-table">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Type</th>
+        <th>Titre</th>
+        <th>Envoyé le</th>
+        <th>Statut</th>
+        <th class="right">Stats</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-r>
+      <tr>
+        <td>{{ r.type }}</td>
+        <td class="title">{{ r.title }}</td>
+        <td>{{ r.sentAt | date:'EEEE dd MMM yyyy, HH:mm' }}</td>
+        <td><p-tag [severity]="severity(r.status)" [value]="r.status"></p-tag></td>
+        <td class="right mono">
+          <ng-container *ngIf="r.stats; else dash">
+            <span *ngIf="r.type==='Email'">
+              envoyés {{ r.stats?.sent ?? 0 }},
+              délivrés {{ r.stats?.delivered ?? 0 }},
+              ouverts {{ r.stats?.opened ?? 0 }},
+              clics {{ r.stats?.clicked ?? 0 }}
+            </span>
+            <span *ngIf="r.type==='SMS'">
+              envoyés {{ r.stats?.sent ?? 0 }},
+              délivrés {{ r.stats?.delivered ?? 0 }}
+            </span>
+          </ng-container>
+          <ng-template #dash>—</ng-template>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="5" class="empty">Aucun envoi pour l’instant.</td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- PREVIEW DIALOGS -->
+<p-dialog [(visible)]="previewSmsVisible" [modal]="true" header="Aperçu SMS" [style]="{width:'26rem'}" [draggable]="false" [resizable]="false">
+  <div class="sms-preview">
+    <div class="phone">
+      <div class="bubble">{{ smsMessage || 'Votre SMS apparaîtra ici…' }}</div>
+    </div>
+  </div>
+</p-dialog>
+
+<p-dialog [(visible)]="previewEmailVisible" [modal]="true" header="Aperçu Email" [style]="{width:'48rem', maxWidth:'92vw'}" [draggable]="false" [resizable]="false">
+  <div class="email-preview">
+    <div class="header">
+      <div><strong>De :</strong> {{ emailFromName }} &lt;{{ emailFromEmail }}&gt;</div>
+      <div><strong>À :</strong> {{ (emailTo || []).slice(0,3).join(', ') }}<span *ngIf="emailTo.length>3">, …</span></div>
+      <div><strong>Objet :</strong> {{ emailSubject }}</div>
+    </div>
+    <div class="body" [innerHTML]="emailBody"></div>
+  </div>
+</p-dialog>

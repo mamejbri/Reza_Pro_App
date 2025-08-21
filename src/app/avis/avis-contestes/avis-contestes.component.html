@@ -1,0 +1,18 @@
+<!-- avis-contestes.component.html -->
+<div class="p-4 bg-white rounded-lg shadow">
+  <h3 class="text-lg font-semibold mb-4">Avis contestés</h3>
+  <div *ngFor="let avis of avisContestes" class="p-4 border rounded-lg bg-gray-50">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="font-medium">Client</span>
+      <span>
+        <i *ngFor="let s of [1,2,3,4,5]; let i=index"
+           class="pi"
+           [ngClass]="i < avis.note ? 'pi-star-fill text-orange-500' : 'pi-star text-gray-400'">
+        </i>
+      </span>
+      <span class="text-sm text-gray-500">{{avis.date}}</span>
+      <a href="#" class="text-sm text-blue-600 underline">Prestation lié à cet avis</a>
+    </div>
+    <p class="text-gray-700">{{avis.commentaire}}</p>
+  </div>
+</div>

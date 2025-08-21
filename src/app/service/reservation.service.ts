@@ -1,4 +1,3 @@
-// src/app/service/reservation.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable, forkJoin, of, throwError } from 'rxjs';
@@ -57,7 +56,6 @@ export class ReservationService {
     return this.http.get<Page<ReservationListItem>>(`${this.baseUrl}/mine`, { params });
   }
 
-  /** Convenience: list only pending reservations for the current établissement. */
   listPendingMine(
     page = 0,
     size = 100,
@@ -84,14 +82,8 @@ export class ReservationService {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 
-  // ---------- STATUS HELPERS (accept / refuse / generic) ----------
+  // ---------- STATUS HELPERS ----------
 
-  /**
-   * Update reservation status. Tries in order:
-   *  - PATCH /reservations/mine/{id}/status { statut }
-   *  - PATCH /reservations/{id}/status { statut }
-   *  - Fallbacks (if exist): POST /reservations/{id}/accept or /refuse (based on statut)
-   */
   updateStatus(id: number, statut: StatutReservation | string): Observable<ReservationResponse> {
     const s = this.coerceStatut(statut);
     if (!s) return throwError(() => new Error('Invalid statut'));
@@ -100,7 +92,6 @@ export class ReservationService {
       catchError(() =>
         this.http.patch<ReservationResponse>(`${this.baseUrl}/${id}/status`, { statut: s }).pipe(
           catchError(() => {
-            // last-chance fallbacks to dedicated endpoints if your backend exposes them
             if (s === 'CONFIRMED') {
               return this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/accept`, {});
             }
@@ -114,7 +105,6 @@ export class ReservationService {
     );
   }
 
-  /** Accept -> CONFIRMED (tries /mine/accept, /accept, then PATCH /status) */
   acceptReservation(id: number): Observable<ReservationResponse> {
     return this.http.post<ReservationResponse>(`${this.baseUrl}/mine/${id}/accept`, {}).pipe(
       catchError(() =>
@@ -125,7 +115,6 @@ export class ReservationService {
     );
   }
 
-  /** Refuse -> REFUSED (tries /mine/refuse, /refuse, then PATCH /status) */
   refuseReservation(id: number): Observable<ReservationResponse> {
     return this.http.post<ReservationResponse>(`${this.baseUrl}/mine/${id}/refuse`, {}).pipe(
       catchError(() =>
@@ -139,15 +128,12 @@ export class ReservationService {
   // ---------- DASHBOARD HELPERS ----------
 
   /**
-   * Smart metrics loader:
-   * 1) tries /reservations/mine/metrics-today (combined)
-   * 2) falls back to /reservations/metrics/today (combined)
-   * 3) or composes from counts + next calls if neither exists
+   * Combined metrics: waiting count + today's count + strict next (future).
    */
   metricsToday(): Observable<DashboardMetricsDto> {
     const todayIso = this.todayIso();
 
-    return this.http.get<DashboardMetricsDto>(`${this.baseUrl}/mine/metrics-today`).pipe(
+    return this.http.get<DashboardMetricsDto>(`${this.baseUrl}/metrics/today`).pipe(
       catchError(() =>
         this.http.get<DashboardMetricsDto>(`${this.baseUrl}/metrics/today`).pipe(
           catchError(() =>
@@ -167,11 +153,13 @@ export class ReservationService {
     );
   }
 
-  /** Next reservation (or null) for current établissement on/after dateIso. */
+  /**
+   * Strict "next" for the current établissement (future only, based on given date).
+   */
   nextMine(dateIso: string): Observable<NextReservationDto | null> {
     const params = new HttpParams().set('date', dateIso);
 
-    return this.http.get<NextReservationDto>(`${this.baseUrl}/mine/next`, { params, observe: 'response' }).pipe(
+    return this.http.get<NextReservationDto>(`${this.baseUrl}/next`, { params, observe: 'response' }).pipe(
       map((res: HttpResponse<NextReservationDto>) => res.body ?? null),
       catchError(() =>
         this.http.get<NextReservationDto>(`${this.baseUrl}/next`, { params, observe: 'response' }).pipe(
@@ -182,16 +170,24 @@ export class ReservationService {
     );
   }
 
+  /**
+   * NEW: Closest reservation of today (even if already started).
+   */
+  closestToday(): Observable<NextReservationDto | null> {
+    return this.http
+      .get<NextReservationDto>(`${this.baseUrl}/closest-today`, { observe: 'response' })
+      .pipe(
+        map(res => res.body ?? null),
+        catchError(() => of(null))
+      );
+  }
+
   // ---------- PRIVATE ----------
 
-  /** Loads only the counts (waitlist + today); tries /mine/metrics-today then /metrics/today. */
   private metricsCountsTodayOnly(): Observable<{ waitingCount: number; reservationsTodayCount: number }> {
     return this.http
-      .get<{ waitingCount: number; reservationsTodayCount: number }>(`${this.baseUrl}/mine/metrics-today`)
+      .get<{ waitingCount: number; reservationsTodayCount: number }>(`${this.baseUrl}/metrics/today`)
       .pipe(
-        catchError(() =>
-          this.http.get<{ waitingCount: number; reservationsTodayCount: number }>(`${this.baseUrl}/metrics/today`)
-        ),
         catchError(() => of({ waitingCount: 0, reservationsTodayCount: 0 }))
       );
   }

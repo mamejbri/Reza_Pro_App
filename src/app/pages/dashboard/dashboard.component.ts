@@ -54,11 +54,19 @@ export class DashboardComponent {
       next: (m: DashboardMetricsDto) => {
         this.waitingCount = m.waitingCount ?? 0;
         this.reservationsTodayCount = m.reservationsTodayCount ?? 0;
-        this.next = m.next ?? null;
+
+        if (m.next) {
+          this.next = m.next;
+        } else {
+          // Fallback to closest reservation of today (even if already started)
+          this.reservationService.closestToday().subscribe({
+            next: (c) => { this.next = c; },
+            error: () => { this.next = null; }
+          });
+        }
       },
       error: (err) => {
         console.error('[Dashboard] metrics load error', err);
-        // keep safe defaults
         this.waitingCount = 0;
         this.reservationsTodayCount = 0;
         this.next = null;

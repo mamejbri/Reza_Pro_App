@@ -1,0 +1,37 @@
+<!-- gestion-avis.component.html -->
+<div class="p-4 bg-white rounded-lg shadow">
+  <!-- Global score -->
+  <div class="mb-6">
+    <h3 class="text-lg font-semibold">Note de votre établissement</h3>
+    <p class="text-sm text-gray-600">Note globale qui apparaît sur votre page REZA</p>
+    <div class="flex items-center gap-2 mt-2">
+      <span class="text-2xl font-bold text-orange-500">5,0/5</span>
+      <span class="text-sm text-gray-500">102 Avis</span>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <div class="space-y-4">
+    <div *ngFor="let avis of avisList" class="p-4 border rounded-lg bg-gray-50">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="font-medium">Client</span>
+          <span class="text-orange-500 font-bold">{{avis.note}},0</span>
+          <span>
+            <i *ngFor="let s of [1,2,3,4,5]; let i=index"
+               class="pi"
+               [ngClass]="i < avis.note ? 'pi-star-fill text-orange-500' : 'pi-star text-gray-400'">
+            </i>
+          </span>
+          <span class="text-sm text-gray-500">{{avis.date}}</span>
+          <a href="#" class="text-sm text-blue-600 underline">Prestation lié à cet avis</a>
+        </div>
+      </div>
+      <p class="mt-2 text-gray-700">{{avis.commentaire}}</p>
+      <div class="flex gap-2 mt-3">
+        <button class="px-3 py-1 rounded-md bg-orange-500 text-white">Répondre</button>
+        <button class="px-3 py-1 rounded-md border border-orange-500 text-orange-500">Contester</button>
+      </div>
+    </div>
+  </div>
+</div>
