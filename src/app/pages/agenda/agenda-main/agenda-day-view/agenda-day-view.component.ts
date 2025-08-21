@@ -92,9 +92,11 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
       headerToolbar: false,
       allDaySlot: false,
       dayHeaders: false,
-      slotMinTime: '08:00:00',
+      slotMinTime: '06:00:00',
       slotMaxTime: '23:00:00',
       height: 590,
+      slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+
       events,
       // Native tooltip on hover
       eventDidMount: (info) => {

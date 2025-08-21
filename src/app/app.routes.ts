@@ -8,7 +8,6 @@ import { EstablishmentComponent } from './pages/establishment/establishment.comp
 import { SmsEmailComponent } from './pages/sms-email/sms-email.component';
 import { AnalyticsComponent } from './pages/analytics/analytics.component';
 import { ClientsComponent } from './pages/clients/clients.component';
-import { ReviewsComponent } from './pages/reviews/reviews.component';
 import { InvoicesComponent } from './pages/invoices/invoices.component';
 import { authGuard } from './service/auth/auth.guard';
 import { analyticsGuard } from './service/auth/analytics.guard';
@@ -34,7 +33,6 @@ export const routes: Routes = [
       { path: 'analytics', component: AnalyticsComponent, canActivate: [analyticsGuard] },
 
       { path: 'clients', component: ClientsComponent },
-      { path: 'reviews', component: ReviewsComponent },
       { path: 'invoices', component: InvoicesComponent }
     ]
   }

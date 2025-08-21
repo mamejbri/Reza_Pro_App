@@ -9,7 +9,11 @@ import { TextareaModule } from 'primeng/textarea';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 
-import { EtablissementService } from '../../../service/etablissement.service';
+import {
+  EtablissementAddress,
+  EtablissementService,
+  UpdateAddressPayload
+} from '../../../service/etablissement.service';
 import { CategoryService } from '../../../service/category.service';
 import { Category } from '../../../model/category.model';
 import { RestaurantService } from '../../../service/restaurant.service';
@@ -31,6 +35,12 @@ export class FicheEtablissementComponent implements OnInit {
   imageImportDialog = false;
   categoryDialog = false;
 
+  // edit toggles (all sections read-only by default)
+  isEditingAddress = false;
+  isEditingAbout = false;
+  isEditingPhotos = false;
+  isEditingDocs = false;
+
   // form fields (address)
   streetName = '';
   addressComplement = '';
@@ -40,7 +50,7 @@ export class FicheEtablissementComponent implements OnInit {
 
   // about
   searchTerm = '';
-  description = '';
+  description = '';          // <- now loaded from backend getInfo()
   charLimit = 2000;
 
   // ui
@@ -55,11 +65,9 @@ export class FicheEtablissementComponent implements OnInit {
     { id: 3, src: '/assets/images/signup-bg.jpg' }
   ];
 
-  // categories
-  categories: Category[] = [];
-  selectedIds: number[] = [];
-
-  isRestaurant = false;
+  // categories from backend
+  categories: Category[] = [];        // full catalog for display
+  selectedIds = new Set<number>();    // normalized numeric ids only
 
   constructor(
     private etabService: EtablissementService,
@@ -68,94 +76,168 @@ export class FicheEtablissementComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadCategories();
-    this.isRestaurant = localStorage.getItem('businesstype') === 'RESTAURANT';
+    this.loadMyAddress();
+    // optional: preload categories & current selection so first dialog open is instant
+    this.initCategories();
   }
 
-  // ---------- categories ----------
-  private loadCategories(): void {
+  // ---------- Address ----------
+  private loadMyAddress(): void {
+    this.loading = true;
+    this.etabService.getInfo().subscribe({
+      next: (addr: EtablissementAddress) => {
+        this.streetName        = addr?.streetName ?? '';
+        this.addressComplement = addr?.addressComplement ?? '';
+        this.country           = addr?.country ?? '';
+        this.postalCode        = addr?.postalCode ?? '';
+        this.city              = addr?.city ?? '';
+        this.description       = (addr as any)?.description ?? this.description; // load description from same DTO
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('[getInfo] error', err);
+        this.loading = false;
+      }
+    });
+  }
+
+  startEdit(section: 'address' | 'about' | 'photos' | 'docs'): void {
+    this.setEditing(section, true);
+  }
+  cancelEdit(section: 'address' | 'about' | 'photos' | 'docs'): void {
+    this.setEditing(section, false);
+    this.errorMsg = '';
+    this.successMsg = '';
+    // If you want to restore original values on cancel, re-fetch here:
+    if (section === 'address' || section === 'about') this.loadMyAddress();
+  }
+  private setEditing(section: string, v: boolean): void {
+    if (section === 'address') this.isEditingAddress = v;
+    if (section === 'about')   this.isEditingAbout = v;
+    if (section === 'photos')  this.isEditingPhotos = v;
+    if (section === 'docs')    this.isEditingDocs = v;
+  }
+
+  updateAddress(): void {
+    this.errorMsg = '';
+    this.successMsg = '';
+
+    const payload: UpdateAddressPayload = {
+      streetName: (this.streetName || '').trim(),
+      addressComplement: (this.addressComplement || '').trim() || null,
+      country: (this.country || '').trim(),
+      postalCode: (this.postalCode || '').trim(),
+      city: (this.city || '').trim(),
+      // if your API accepts it here too, include description:
+      // description: (this.description || '').trim()
+    } as any;
+
+    if (!payload.streetName || !payload.country || !payload.postalCode || !payload.city) {
+      this.errorMsg = 'Veuillez renseigner tous les champs obligatoires (rue, pays, code postal, ville).';
+      return;
+    }
+
+    this.loading = true;
+    this.etabService.updateAddress(payload).subscribe({
+      next: () => {
+        this.loading = false;
+        this.successMsg = 'Adresse mise à jour avec succès.';
+        this.cancelEdit('address');
+      },
+      error: (err) => {
+        console.error('[updateAddress] error', err);
+        this.loading = false;
+        this.errorMsg = 'Échec de la mise à jour de l’adresse.';
+      }
+    });
+  }
+
+  finishPhotosEdit(): void { this.isEditingPhotos = false; }
+  finishDocsEdit(): void { this.isEditingDocs = false; }
+
+  // ---------- Categories ----------
+  private normId(id: string | number | null | undefined): number {
+    return typeof id === 'string' ? Number(id) : Number(id ?? 0);
+  }
+
+  private initCategories(): void {
+    // load full catalog
     this.categoryService.listAll().subscribe({
       next: (list) => (this.categories = list ?? []),
       error: () => (this.categories = [])
+    });
+    // load mine to set preselection
+    this.restaurantService.getMine().subscribe({
+      next: (dto) => {
+        const ids = (dto?.categories ?? []).map((c: any) => this.normId(c.id));
+        this.selectedIds = new Set(ids);
+      },
+      error: () => this.selectedIds.clear()
+    });
+  }
+
+  openCategories(): void {
+    this.categoryDialog = true;
+
+    // ensure catalog exists
+    if (!this.categories.length) {
+      this.categoryService.listAll().subscribe({
+        next: (list) => (this.categories = list ?? []),
+        error: () => (this.categories = [])
+      });
+    }
+    // refresh selection each open
+    this.restaurantService.getMine().subscribe({
+      next: (dto) => {
+        const ids = (dto?.categories ?? []).map((c: any) => this.normId(c.id));
+        this.selectedIds = new Set(ids);
+      },
+      error: () => this.selectedIds.clear()
     });
   }
 
   get filteredCategories(): Category[] {
     const q = this.searchTerm.trim().toLowerCase();
-    return q
-      ? this.categories.filter(c => c.name.toLowerCase().includes(q))
-      : this.categories;
+    const list = this.categories ?? [];
+    return q ? list.filter(c => (c.name || '').toLowerCase().includes(q)) : list;
   }
 
-  isSelected(catId: number): boolean {
-    return this.selectedIds.includes(catId);
+  isSelected(id: Category['id']): boolean {
+    return this.selectedIds.has(this.normId(id));
   }
 
-  toggle(catId: number): void {
-    if (this.isSelected(catId)) {
-      this.selectedIds = this.selectedIds.filter(id => id !== catId);
-    } else {
-      this.selectedIds.push(catId);
-    }
+  toggle(id: Category['id']): void {
+    const nid = this.normId(id);
+    this.selectedIds.has(nid) ? this.selectedIds.delete(nid) : this.selectedIds.add(nid);
   }
 
   resetCategories(): void {
-    this.selectedIds = [];
+    this.selectedIds.clear();
   }
-
-  loadCategoriesMine(): void {
-   this.categoryDialog=true;
-  this.restaurantService.getMine().subscribe({
-    next: (restaurant) => {
-      // assuming restaurant has a "categories" field in the DTO
-      this.selectedIds = restaurant?.categoryIds ?? [];
-      console.log('Loaded my categories:', this.categories);
-    },
-    error: (err) => {
-      console.error('Error loading categories', err);
-      this.categories = [];
-    }
-  });
-}
-
 
   saveCategories(): void {
-  this.errorMsg = '';
-  this.successMsg = '';
-
-  if (this.selectedIds.length === 0) {
-    this.errorMsg = 'Veuillez sélectionner au moins une catégorie.';
-    return;
+    if (!this.isEditingAbout) return;
+    const ids = Array.from(this.selectedIds);
+    this.restaurantService.updateMyCategories(ids).subscribe({
+      next: () => {
+        this.successMsg = 'Catégories enregistrées.';
+        // re-sync selection from server (optional)
+        this.initCategories();
+      },
+      error: () => (this.errorMsg = 'Échec de l’enregistrement des catégories.')
+    });
   }
 
-  this.loading = true;
-  this.restaurantService.updateMyCategories(this.selectedIds).subscribe({
-    next: () => {
-      this.loading = false;
-      this.successMsg = 'Catégories mises à jour avec succès.';
-      // fermer la popup si tu veux
-      this.categoryDialog = false;
-    },
-    error: (err) => {
-      console.error('update categories error', err);
-      this.loading = false;
-      this.errorMsg = 'Échec de la mise à jour des catégories.';
-    }
-  });
-}
-
-
-  // ---------- about / description ----------
+  // ---------- About / Description ----------
   get overLimit(): boolean {
     return (this.description?.length || 0) > this.charLimit;
   }
-
   onDescChange(_: string) {
     this.errorMsg = '';
     this.successMsg = '';
   }
-
-  saveDescription() {
+  saveDescription(): void {
+    if (!this.isEditingAbout) return;
     this.errorMsg = '';
     this.successMsg = '';
 
@@ -174,6 +256,7 @@ export class FicheEtablissementComponent implements OnInit {
       next: () => {
         this.loading = false;
         this.successMsg = 'Description sauvegardée.';
+        this.isEditingAbout = false;
       },
       error: (err) => {
         console.error('update description error', err);

@@ -1,35 +1,54 @@
 <div class="config-wrapper">
   <!-- Adresse -->
   <div class="card">
-    <div class="flex flex-col gap-2">
-      <h3 class="text-lg font-medium">Adresse & contact</h3>
-      <span class="text-sm text-gray-600">L’adresse sera soumise à une validation</span>
+    <div class="flex items-start justify-between w-full">
+      <div class="flex flex-col gap-2">
+        <h3 class="text-lg font-medium">Adresse & contact</h3>
+        <span class="text-sm text-gray-600">L’adresse sera soumise à une validation</span>
+      </div>
+
+      <!-- actions -->
+      <div class="flex items-center gap-2">
+        <p-button
+          *ngIf="!isEditingAddress"
+          [text]="true"
+          [rounded]="true"
+          icon="pi pi-pencil"
+          (onClick)="startEdit('address')"
+          aria-label="Modifier l'adresse">
+        </p-button>
+
+        <div *ngIf="isEditingAddress" class="flex items-center gap-2">
+          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('address')"></p-button>
+          <p-button label="Enregistrer" severity="primary" size="small" (onClick)="updateAddress()"></p-button>
+        </div>
+      </div>
     </div>
 
     <div class="form-group">
       <div class="input-wrapper">
         <label for="streetName" class="text-sm">N° et le nom de la rue *</label>
-        <input id="streetName" pInputText [(ngModel)]="streetName" />
+        <input id="streetName" pInputText [(ngModel)]="streetName" [disabled]="!isEditingAddress"/>
       </div>
 
       <div class="input-wrapper">
         <label for="addressComplement" class="text-sm">Complément d’adresse (optionnel)</label>
-        <input id="addressComplement" pInputText [(ngModel)]="addressComplement" />
+        <input id="addressComplement" pInputText [(ngModel)]="addressComplement" [disabled]="!isEditingAddress"/>
       </div>
 
       <div class="input-wrapper">
         <label for="country" class="text-sm">Pays</label>
-        <input id="country" pInputText [(ngModel)]="country" />
+        <input id="country" pInputText [(ngModel)]="country" [disabled]="!isEditingAddress"/>
       </div>
 
       <div class="flex flex-row items-center gap-2.5">
         <div class="input-wrapper">
           <label for="postalCode" class="text-sm">Code postal</label>
-          <input id="postalCode" pInputText [(ngModel)]="postalCode" />
+          <input id="postalCode" pInputText [(ngModel)]="postalCode" [disabled]="!isEditingAddress"/>
         </div>
         <div class="input-wrapper">
           <label for="city" class="text-sm">Ville</label>
-          <input id="city" pInputText [(ngModel)]="city" />
+          <input id="city" pInputText [(ngModel)]="city" [disabled]="!isEditingAddress"/>
         </div>
       </div>
     </div>
@@ -37,10 +56,31 @@
 
   <!-- À-propos -->
   <div class="card">
-    <div class="flex flex-col gap-2">
-      <h3 class="text-lg font-medium">À-propos</h3>
-      <span class="text-sm text-gray-600">Modifier la section à-propos de ma page REZA</span>
+    <div class="flex items-start justify-between w-full">
+      <div class="flex flex-col gap-2">
+        <h3 class="text-lg font-medium">À-propos</h3>
+        <span class="text-sm text-gray-600">Modifier la section à-propos de ma page REZA</span>
+      </div>
+
+      <!-- actions -->
+      <div class="flex items-center gap-2">
+        <p-button
+          *ngIf="!isEditingAbout"
+          [text]="true"
+          [rounded]="true"
+          icon="pi pi-pencil"
+          (onClick)="startEdit('about')"
+          aria-label="Modifier la section à-propos">
+        </p-button>
+
+        <div *ngIf="isEditingAbout" class="flex items-center gap-2">
+          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('about')"></p-button>
+          <p-button label="Enregistrer" severity="primary" size="small" (onClick)="saveDescription()"
+                    [disabled]="loading || overLimit"></p-button>
+        </div>
+      </div>
     </div>
+
     <span class="text-sm">Texte soumis à validation.</span>
 
     <div class="flex flex-col gap-2">
@@ -48,13 +88,22 @@
       <span class="text-xs text-gray-500">Cette section est dédiée pour les restaurants.</span>
 
       <div class="flex gap-2 flex-wrap">
-        <p-button severity="secondary" label="Choisir une catégorie" size="small" (onClick)="loadCategoriesMine()"></p-button>
-        <p-button severity="primary" label="Sauvegarder" size="small" (onClick)="saveCategories()"></p-button>
+        <p-button severity="secondary" label="Choisir une catégorie" size="small"
+                  (onClick)="openCategories()"
+                  [disabled]="!isEditingAbout"></p-button>
+
+        <p-button severity="primary" label="Sauvegarder" size="small"
+                  (onClick)="saveCategories()"
+                  [disabled]="!isEditingAbout || selectedIds.size===0"></p-button>
       </div>
     </div>
 
     <div class="flex flex-col gap-2 w-full">
-      <textarea rows="4" cols="30" pTextarea [(ngModel)]="description" (ngModelChange)="onDescChange($event)" [maxlength]="charLimit"></textarea>
+      <textarea rows="4" cols="30" pTextarea
+                [(ngModel)]="description"
+                (ngModelChange)="onDescChange($event)"
+                [maxlength]="charLimit"
+                [disabled]="!isEditingAbout"></textarea>
 
       <div class="flex justify-between flex-wrap gap-4">
         <span class="text-xs text-gray-600">
@@ -63,7 +112,8 @@
         </span>
 
         <p-button label="Sauvegarder" severity="primary" size="small"
-                  [disabled]="loading || overLimit" (onClick)="saveDescription()"></p-button>
+                  [disabled]="!isEditingAbout || loading || overLimit"
+                  (onClick)="saveDescription()"></p-button>
       </div>
 
       <small *ngIf="errorMsg" class="text-red-500">{{ errorMsg }}</small>
@@ -73,17 +123,38 @@
 
   <!-- Photos -->
   <div class="card">
-    <div class="flex flex-col gap-2">
-      <h3 class="text-lg font-medium">Gestion des photos</h3>
-      <span class="text-sm text-gray-600">Ajouter, ordonner, recadrer ou supprimer les photos</span>
+    <div class="flex items-start justify-between w-full">
+      <div class="flex flex-col gap-2">
+        <h3 class="text-lg font-medium">Gestion des photos</h3>
+        <span class="text-sm text-gray-600">Ajouter, ordonner, recadrer ou supprimer les photos</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <p-button
+          *ngIf="!isEditingPhotos"
+          [text]="true"
+          [rounded]="true"
+          icon="pi pi-pencil"
+          (onClick)="startEdit('photos')"
+          aria-label="Modifier les photos">
+        </p-button>
+
+        <div *ngIf="isEditingPhotos" class="flex items-center gap-2">
+          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('photos')"></p-button>
+          <p-button label="Terminer" severity="primary" size="small" (onClick)="finishPhotosEdit()"></p-button>
+        </div>
+      </div>
     </div>
+
     <div class="flex flex-col gap-1">
       <span class="text-xs text-gray-500">Photos soumises à validation</span>
     </div>
+
     <div class="flex gap-3 image-slideshow">
-      <div class="flex flex-col items-center justify-center image-wrapper gap-2 cursor-pointer"
-           (click)="imageImportDialog=true">
-        <div class="icon-wrapper">
+      <div class="flex flex-col items-center justify-center image-wrapper gap-2"
+           [class.cursor-pointer]="isEditingPhotos"
+           (click)="isEditingPhotos && (imageImportDialog=true)">
+        <div class="icon-wrapper opacity-80">
           <span class="pi pi-upload"></span>
         </div>
         <span class="text-xs">Importer des photos</span>
@@ -93,10 +164,10 @@
         <span class="image-key">{{ image.id }}</span>
         <img [src]="image.src" alt="Image {{ image.id }}" />
         <div class="flex justify-between flex-wrap gap-3 p-2 button-wrapper">
-          <button class="plain-button text-xs">
+          <button class="plain-button text-xs" [disabled]="!isEditingPhotos">
             <span class="pi pi-expand"></span> Recadrer
           </button>
-          <button class="plain-button text-xs">
+          <button class="plain-button text-xs" [disabled]="!isEditingPhotos">
             <span class="pi pi-trash"></span> Supprimer
           </button>
         </div>
@@ -106,17 +177,38 @@
 
   <!-- Documents -->
   <div class="card">
-    <div class="flex flex-col gap-2">
-      <h3 class="text-lg font-medium">Gestion des Documents</h3>
-      <span class="text-sm text-gray-600">Importer votre menu ou autre document PDF</span>
+    <div class="flex items-start justify-between w-full">
+      <div class="flex flex-col gap-2">
+        <h3 class="text-lg font-medium">Gestion des Documents</h3>
+        <span class="text-sm text-gray-600">Importer votre menu ou autre document PDF</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <p-button
+          *ngIf="!isEditingDocs"
+          [text]="true"
+          [rounded]="true"
+          icon="pi pi-pencil"
+          (onClick)="startEdit('docs')"
+          aria-label="Modifier les documents">
+        </p-button>
+
+        <div *ngIf="isEditingDocs" class="flex items-center gap-2">
+          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('docs')"></p-button>
+          <p-button label="Terminer" severity="primary" size="small" (onClick)="finishDocsEdit()"></p-button>
+        </div>
+      </div>
     </div>
+
     <div class="flex flex-col gap-1">
       <span class="text-xs text-gray-500">Document soumis à validation</span>
     </div>
+
     <div class="flex gap-3 image-slideshow">
-      <div class="flex flex-col items-center justify-center image-wrapper gap-2 cursor-pointer"
-           (click)="fileImportDialog = true">
-        <div class="icon-wrapper">
+      <div class="flex flex-col items-center justify-center image-wrapper gap-2"
+           [class.cursor-pointer]="isEditingDocs"
+           (click)="isEditingDocs && (fileImportDialog = true)">
+        <div class="icon-wrapper opacity-80">
           <span class="pi pi-upload"></span>
         </div>
         <span class="text-xs">Importer un PDF</span>
