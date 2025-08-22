@@ -9,9 +9,9 @@ import { AgendaDayViewComponent } from './agenda-day-view/agenda-day-view.compon
 import { AgendaWeekViewComponent } from './agenda-week-view/agenda-week-view.component';
 
 import { Option } from '../../../model/option.model';
-import { Page, ReservationListItem } from '../../../model/reservation.model';
+import {ReservationListItem } from '../../../model/reservation.model';
 import { CollaborateurService } from '../../../service/collaborateur.service';
-import { ReservationService } from '../../../service/reservation.service';
+import { Page, ReservationService } from '../../../service/reservation.service';
 
 interface EventItem {
   title: string;

@@ -61,8 +61,17 @@
             <div class="text-sm text-gray-600">
               <b>{{ r.clientNom }} {{ r.clientPrenom || '' }}</b>
               <span *ngIf="r.clientTelephone"> · {{ r.clientTelephone }}</span>
-              <span> · {{ r.prestationNom }}</span>
-              <span *ngIf="r.prestationDurationMinutes"> ({{ r.prestationDurationMinutes }}min)</span>
+
+              <!-- Restaurant: show party size -->
+              <ng-container *ngIf="isRestaurant; else experienceBits">
+                <span *ngIf="r.partySize"> · <i class="pi pi-users mr-1"></i>{{ r.partySize }} couverts</span>
+              </ng-container>
+
+              <!-- Experience: keep existing prestation info -->
+              <ng-template #experienceBits>
+                <span *ngIf="r.prestationNom"> · {{ r.prestationNom }}</span>
+                <span *ngIf="r.prestationDurationMinutes"> ({{ r.prestationDurationMinutes }}min)</span>
+              </ng-template>
             </div>
           </div>
 
@@ -88,7 +97,7 @@
   </div>
 </div>
 
-<!-- Dialog: create / edit -->
+<!-- Dialog -->
 <p-dialog [(visible)]="showDialog" [modal]="true" dismissableMask="true" [style]="{width: '640px'}">
   <ng-template #headless>
     <div class="flex flex-col p-4 rounded">
@@ -97,6 +106,7 @@
       </span>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+        <!-- Client -->
         <div>
           <label class="block text-sm mb-1">Client *</label>
           <p-dropdown
@@ -111,7 +121,8 @@
           </p-dropdown>
         </div>
 
-        <div>
+        <!-- Prestation (Experience only) -->
+        <div *ngIf="!isRestaurant">
           <label class="block text-sm mb-1">Prestation *</label>
           <p-dropdown
             [options]="prestations"
@@ -125,16 +136,19 @@
           </p-dropdown>
         </div>
 
-        <div>
-          <label class="block text-sm mb-1">Date *</label>
-          <p-calendar
-            [(ngModel)]="dateModel"
-            dateFormat="yy-mm-dd"
-            [showIcon]="true"
-            [readonlyInput]="true">
-          </p-calendar>
+        <!-- Party size (Restaurant only) -->
+        <div *ngIf="isRestaurant">
+          <label class="block text-sm mb-1">Nombre de couverts *</label>
+          <input type="number" pInputText class="w-full" min="1" [(ngModel)]="form.partySize" />
         </div>
 
+        <!-- Date -->
+        <div>
+          <label class="block text-sm mb-1">Date *</label>
+          <p-calendar [(ngModel)]="dateModel" dateFormat="yy-mm-dd" [showIcon]="true" [readonlyInput]="true"></p-calendar>
+        </div>
+
+        <!-- Times -->
         <div>
           <label class="block text-sm mb-1">Heure début *</label>
           <input type="time" pInputText class="w-full" [(ngModel)]="form.heureDebut" />
@@ -146,6 +160,7 @@
           <small class="opacity-70 block mt-1">Laissez vide pour calcul automatique selon la prestation.</small>
         </div>
 
+        <!-- Status -->
         <div>
           <label class="block text-sm mb-1">Statut *</label>
           <select class="p-inputtext w-full" [(ngModel)]="form.statut">
@@ -154,6 +169,10 @@
             <option value="CANCELLED">CANCELLED</option>
             <option value="NO_SHOW">NO_SHOW</option>
           </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm mb-1">Note (optionnel)</label>
+          <textarea pInputText class="w-full" rows="2" [(ngModel)]="form.note" placeholder="Ex: allergie, préférence, table fenêtre..."></textarea>
         </div>
       </div>
 
@@ -164,5 +183,4 @@
   </ng-template>
 </p-dialog>
 
-<!-- Confirm -->
 <p-confirmdialog></p-confirmdialog>

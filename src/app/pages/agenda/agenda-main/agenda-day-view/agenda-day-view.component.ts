@@ -93,7 +93,7 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
       allDaySlot: false,
       dayHeaders: false,
       slotMinTime: '06:00:00',
-      slotMaxTime: '23:00:00',
+      slotMaxTime: '23:59:00',
       height: 590,
       slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
 

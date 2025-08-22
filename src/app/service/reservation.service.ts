@@ -8,8 +8,63 @@ import {
   ReservationResponse,
   ReservationRequest
 } from '../model/reservation.model';
-import { Page } from './prestation-categorie.service';
 import { environment } from '../../environments/environment';
+
+/** ========= Unified paging shape (exported) ========= */
+export interface Page<T> {
+  content: T[];
+  number: number;
+  totalPages: number;
+  totalElements: number;
+}
+
+/** Tolerant normalizer: accepts {content:[]}, {items:[]}, {data:[]}, or plain [] */
+export function normalizePage<T>(raw: any): Page<T> {
+  // Case A: already in expected Spring Page shape
+  if (raw && Array.isArray(raw.content)) {
+    return {
+      content: raw.content,
+      number: Number(raw.number ?? 0),
+      totalPages: Number(raw.totalPages ?? 1),
+      totalElements: Number(raw.totalElements ?? raw.content.length ?? 0),
+    };
+  }
+
+  // Case B: different keys or bare array
+  const arr =
+    (Array.isArray(raw?.items) && raw.items) ||
+    (Array.isArray(raw?.data) && raw.data) ||
+    (Array.isArray(raw) && raw) || [];
+
+  const number = Number(raw?.number ?? raw?.page ?? 0);
+  const totalPages = Number(raw?.totalPages ?? raw?.pages ?? 1);
+  const totalElements = Number(raw?.totalElements ?? raw?.total ?? arr.length);
+
+  return { content: arr, number, totalPages, totalElements };
+}
+
+/* ===== Booking options DTOs (Restaurant vs Experience) ===== */
+export type BusinessType =
+  | 'RESTAURANT'
+  | 'SPA'
+  | 'EXPERIENCE'
+  | 'OTHER'
+  | string;
+
+export interface PrestationDto {
+  id: number;
+  name: string;
+  description?: string;
+  durationMinutes?: number;
+  price?: number;
+}
+
+export interface BookingOptionsDto {
+  etablissementId?: number;       // <-- include id so UI can fallback
+  businessType: BusinessType;
+  prestations: PrestationDto[];   // empty for restaurant
+}
+/* ========================================================== */
 
 export interface NextReservationDto {
   reservationId: number;
@@ -30,11 +85,20 @@ export interface DashboardMetricsDto {
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
   private readonly baseUrl = `${environment.apiUrl}/reservations`;
+  private readonly etabBaseUrl = `${environment.apiUrl}/etablissements`;
 
   constructor(private http: HttpClient) {}
 
-  // ---------- LIST / CRUD ----------
+  /** --- Booking options (by id + mine) --- */
+  getBookingOptions(etablissementId: number): Observable<BookingOptionsDto> {
+    return this.http.get<BookingOptionsDto>(`${this.etabBaseUrl}/${etablissementId}/booking-options`);
+  }
+  getBookingOptionsMine(): Observable<BookingOptionsDto> {
+    // Your controller with /reservations/booking-options/mine
+    return this.http.get<BookingOptionsDto>(`${this.baseUrl}/booking-options/mine`);
+  }
 
+  /** --- List / CRUD --- */
   listMine(
     page = 0,
     size = 1000,
@@ -53,7 +117,9 @@ export class ReservationService {
     const s = this.coerceStatut(statut);
     if (s) params = params.set('statut', s);
 
-    return this.http.get<Page<ReservationListItem>>(`${this.baseUrl}/mine`, { params });
+    return this.http.get<any>(`${this.baseUrl}/mine`, { params }).pipe(
+      map(res => normalizePage<ReservationListItem>(res))
+    );
   }
 
   listPendingMine(
@@ -70,10 +136,10 @@ export class ReservationService {
     return this.http.get<ReservationResponse>(`${this.baseUrl}/${id}`);
   }
 
+  /** Legacy create/update (kept for Experience edit path) */
   create(body: ReservationRequest): Observable<ReservationResponse> {
     return this.http.post<ReservationResponse>(this.baseUrl, body);
   }
-
   update(id: number, body: ReservationRequest): Observable<ReservationResponse> {
     return this.http.put<ReservationResponse>(`${this.baseUrl}/${id}`, body);
   }
@@ -82,8 +148,31 @@ export class ReservationService {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 
-  // ---------- STATUS HELPERS ----------
+  /** --- Flexible create (Restaurant vs Experience) --- */
+  createFlex(payload: {
+    etablissementId?: number;            // allow fallback from /mine
+    clientId: number;
+    date: string;                        // YYYY-MM-DD
+    time: string | Date;                 // HH:mm or Date
+    note?: string;
+    partySize?: number;                  // Restaurant
+    prestationId?: number;               // Experience
+  }): Observable<ReservationResponse> {
+    const body: any = {
+      etablissementId: payload.etablissementId ?? null,
+      clientId: payload.clientId,
+      date: payload.date,
+      time: this.toHHMM(payload.time),
+      note: payload.note ?? null
+    };
+    if (payload.prestationId != null) body.prestationId = payload.prestationId;
+    if (payload.partySize != null) body.partySize = payload.partySize;
 
+    // You wired this to POST /reservations (or /reservations/flex if you added that endpoint)
+    return this.http.post<ReservationResponse>(`${this.baseUrl}/flex`, body);
+  }
+
+  /** --- Status helpers --- */
   updateStatus(id: number, statut: StatutReservation | string): Observable<ReservationResponse> {
     const s = this.coerceStatut(statut);
     if (!s) return throwError(() => new Error('Invalid statut'));
@@ -92,47 +181,32 @@ export class ReservationService {
       catchError(() =>
         this.http.patch<ReservationResponse>(`${this.baseUrl}/${id}/status`, { statut: s }).pipe(
           catchError(() => {
-            if (s === 'CONFIRMED') {
-              return this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/accept`, {});
-            }
-            if (s === 'REFUSED' || s === 'CANCELED') {
-              return this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/refuse`, {});
-            }
+            if (s === 'CONFIRMED') return this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/accept`, {});
+            if (s === 'REFUSED' || s === 'CANCELED') return this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/refuse`, {});
             return throwError(() => new Error('No status endpoint available'));
           })
         )
       )
     );
   }
-
   acceptReservation(id: number): Observable<ReservationResponse> {
     return this.http.post<ReservationResponse>(`${this.baseUrl}/mine/${id}/accept`, {}).pipe(
-      catchError(() =>
-        this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/accept`, {}).pipe(
-          catchError(() => this.updateStatus(id, 'CONFIRMED'))
-        )
-      )
+      catchError(() => this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/accept`, {}).pipe(
+        catchError(() => this.updateStatus(id, 'CONFIRMED'))
+      ))
     );
   }
-
   refuseReservation(id: number): Observable<ReservationResponse> {
     return this.http.post<ReservationResponse>(`${this.baseUrl}/mine/${id}/refuse`, {}).pipe(
-      catchError(() =>
-        this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/refuse`, {}).pipe(
-          catchError(() => this.updateStatus(id, 'REFUSED'))
-        )
-      )
+      catchError(() => this.http.post<ReservationResponse>(`${this.baseUrl}/${id}/refuse`, {}).pipe(
+        catchError(() => this.updateStatus(id, 'REFUSED'))
+      ))
     );
   }
 
-  // ---------- DASHBOARD HELPERS ----------
-
-  /**
-   * Combined metrics: waiting count + today's count + strict next (future).
-   */
+  /** --- Dashboard helpers --- */
   metricsToday(): Observable<DashboardMetricsDto> {
     const todayIso = this.todayIso();
-
     return this.http.get<DashboardMetricsDto>(`${this.baseUrl}/metrics/today`).pipe(
       catchError(() =>
         this.http.get<DashboardMetricsDto>(`${this.baseUrl}/metrics/today`).pipe(
@@ -153,12 +227,8 @@ export class ReservationService {
     );
   }
 
-  /**
-   * Strict "next" for the current établissement (future only, based on given date).
-   */
   nextMine(dateIso: string): Observable<NextReservationDto | null> {
     const params = new HttpParams().set('date', dateIso);
-
     return this.http.get<NextReservationDto>(`${this.baseUrl}/next`, { params, observe: 'response' }).pipe(
       map((res: HttpResponse<NextReservationDto>) => res.body ?? null),
       catchError(() =>
@@ -170,26 +240,15 @@ export class ReservationService {
     );
   }
 
-  /**
-   * NEW: Closest reservation of today (even if already started).
-   */
   closestToday(): Observable<NextReservationDto | null> {
-    return this.http
-      .get<NextReservationDto>(`${this.baseUrl}/closest-today`, { observe: 'response' })
-      .pipe(
-        map(res => res.body ?? null),
-        catchError(() => of(null))
-      );
+    return this.http.get<NextReservationDto>(`${this.baseUrl}/closest-today`, { observe: 'response' })
+      .pipe(map(res => res.body ?? null), catchError(() => of(null)));
   }
 
-  // ---------- PRIVATE ----------
-
+  /** --- private --- */
   private metricsCountsTodayOnly(): Observable<{ waitingCount: number; reservationsTodayCount: number }> {
-    return this.http
-      .get<{ waitingCount: number; reservationsTodayCount: number }>(`${this.baseUrl}/metrics/today`)
-      .pipe(
-        catchError(() => of({ waitingCount: 0, reservationsTodayCount: 0 }))
-      );
+    return this.http.get<{ waitingCount: number; reservationsTodayCount: number }>(`${this.baseUrl}/metrics/today`)
+      .pipe(catchError(() => of({ waitingCount: 0, reservationsTodayCount: 0 })));
   }
 
   private todayIso(): string {
@@ -201,5 +260,16 @@ export class ReservationService {
   private coerceStatut(s?: string | StatutReservation | null): string | undefined {
     if (!s) return undefined;
     return String(s).trim() || undefined;
+  }
+
+  /** Normalize Date/'HH:mm'/'HH:mm:ss' to 'HH:mm' */
+  private toHHMM(t: string | Date): string {
+    if (t instanceof Date) {
+      const hh = `${t.getHours()}`.padStart(2, '0');
+      const mm = `${t.getMinutes()}`.padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+    if (/^\d{2}:\d{2}:\d{2}$/.test(t)) return t.slice(0, 5);
+    return t; // assume already 'HH:mm'
   }
 }

@@ -61,7 +61,7 @@ export class AgendaWeekViewComponent implements OnChanges {
       initialDate: initialDate.toISOString().split('T')[0],
       headerToolbar: false,
       slotMinTime: '06:00:00',
-      slotMaxTime: '23:00:00',
+      slotMaxTime: '23:59:00',
       height: 634,
       events,
       allDaySlot: false,

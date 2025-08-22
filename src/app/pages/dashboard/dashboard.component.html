@@ -51,7 +51,7 @@
     </div>
 
     <!-- 3) Prochaine prestation -->
-    <div class="card">
+    <div *ngIf="!this.isRestaurant" class="card">
       <span class="text-lg font-semibold">Prochaine prestation</span>
       <span class="text-3xl font-semibold">
         {{ nextPrestation }}

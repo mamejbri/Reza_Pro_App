@@ -17,6 +17,8 @@ import {
 import { CategoryService } from '../../../service/category.service';
 import { Category } from '../../../model/category.model';
 import { RestaurantService } from '../../../service/restaurant.service';
+import { BookingOptionsDto, ReservationService } from '../../../service/reservation.service';
+import { AuthService } from '../../../service/auth/auth.service';
 
 @Component({
   selector: 'app-fiche-etablissement',
@@ -68,17 +70,20 @@ export class FicheEtablissementComponent implements OnInit {
   // categories from backend
   categories: Category[] = [];        // full catalog for display
   selectedIds = new Set<number>();    // normalized numeric ids only
+  isRestaurant: boolean | undefined;
 
   constructor(
     private etabService: EtablissementService,
     private categoryService: CategoryService,
-    private restaurantService: RestaurantService
+    private restaurantService: RestaurantService,
+    private reservations: ReservationService
   ) {}
 
   ngOnInit(): void {
     this.loadMyAddress();
     // optional: preload categories & current selection so first dialog open is instant
     this.initCategories();
+    this.loadBusinessType();
   }
 
   // ---------- Address ----------
@@ -195,7 +200,22 @@ export class FicheEtablissementComponent implements OnInit {
       error: () => this.selectedIds.clear()
     });
   }
-
+private loadBusinessType(): void {
+    this.reservations.getBookingOptionsMine().subscribe({
+      next: (opts: BookingOptionsDto) => {
+        const raw =
+          (opts as any)?.businessType ??
+          (opts as any)?.business_type ??
+          (opts as any)?.type ?? '';
+        this.isRestaurant = String(raw).toUpperCase() === 'RESTAURANT';
+      },
+      error: (err) => {
+        console.error('[Sidebar] booking-options mine failed', err);
+        // If we can’t detect, default to non-restaurant (show Parametre Agenda)
+        this.isRestaurant = false;
+      }
+    });
+  }
   get filteredCategories(): Category[] {
     const q = this.searchTerm.trim().toLowerCase();
     const list = this.categories ?? [];

@@ -5,7 +5,10 @@ import {
   ReservationService,
   DashboardMetricsDto,
   NextReservationDto,
+  BookingOptionsDto,
 } from '../../service/reservation.service';
+import { CategoryService } from '../../service/category.service';
+import { RestaurantService } from '../../service/restaurant.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -25,15 +28,18 @@ export class DashboardComponent {
   waitingCount = 0;
   reservationsTodayCount = 0;
   next: NextReservationDto | null = null;
+  isRestaurant: boolean | undefined;
 
   constructor(
-    private etablissementService: EtablissementService,
-    private reservationService: ReservationService
+    private etabService: EtablissementService,
+        private categoryService: CategoryService,
+        private restaurantService: RestaurantService,
+        private reservations: ReservationService
   ) {}
 
   ngOnInit(): void {
     // Header data
-    this.etablissementService.getCurrentEtablissement().subscribe({
+    this.etabService.getCurrentEtablissement().subscribe({
       next: (data) => {
         this.etablissementNom = data.nom ?? '';
         this.responsablePrenom = data.prenomResponsable ?? '';
@@ -44,13 +50,28 @@ export class DashboardComponent {
 
     // Dashboard metrics (waitlist, today count, next)
     this.loadMetrics();
-
+    this.loadBusinessType();
     // update clock
     setInterval(() => (this.currentDateTime = new Date()), 1000);
   }
-
+private loadBusinessType(): void {
+    this.reservations.getBookingOptionsMine().subscribe({
+      next: (opts: BookingOptionsDto) => {
+        const raw =
+          (opts as any)?.businessType ??
+          (opts as any)?.business_type ??
+          (opts as any)?.type ?? '';
+        this.isRestaurant = String(raw).toUpperCase() === 'RESTAURANT';
+      },
+      error: (err) => {
+        console.error('[Sidebar] booking-options mine failed', err);
+        // If we can’t detect, default to non-restaurant (show Parametre Agenda)
+        this.isRestaurant = false;
+      }
+    });
+  }
   private loadMetrics(): void {
-    this.reservationService.metricsToday().subscribe({
+    this.reservations.metricsToday().subscribe({
       next: (m: DashboardMetricsDto) => {
         this.waitingCount = m.waitingCount ?? 0;
         this.reservationsTodayCount = m.reservationsTodayCount ?? 0;
@@ -59,7 +80,7 @@ export class DashboardComponent {
           this.next = m.next;
         } else {
           // Fallback to closest reservation of today (even if already started)
-          this.reservationService.closestToday().subscribe({
+          this.reservations.closestToday().subscribe({
             next: (c) => { this.next = c; },
             error: () => { this.next = null; }
           });

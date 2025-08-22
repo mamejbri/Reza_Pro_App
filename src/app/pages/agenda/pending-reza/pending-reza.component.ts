@@ -1,8 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { ReservationService } from '../../../service/reservation.service';
-import { Page } from '../../../service/prestation-categorie.service';
+import { Page, ReservationService } from '../../../service/reservation.service';
 import { ReservationListItem } from '../../../model/reservation.model';
 
 type PendingItem = {
