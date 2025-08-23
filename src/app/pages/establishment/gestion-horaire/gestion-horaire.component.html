@@ -1,212 +1,169 @@
 <div class="config-wrapper">
-  <!-- ================== OUVERTURE ================== -->
-  <div class="card">
-    <div class="flex items-start justify-between w-full">
-      <div class="flex flex-col gap-3">
-        <h3 class="text-xl font-medium">Gestion des horaires d’ouverture</h3>
-        <span class="text-base">Ici vous gérez les horaires d’ouverture de votre établissement et la prise de RDV en ligne</span>
-      </div>
-
-      <!-- actions -->
-      <div class="flex items-center gap-2">
-        <p-button
-          *ngIf="!isEditingOpenings"
-          [text]="true"
-          [rounded]="true"
-          icon="pi pi-pencil"
-          (onClick)="startEdit('openings')"
-          aria-label="Modifier les horaires">
-        </p-button>
-
-        <div *ngIf="isEditingOpenings" class="flex items-center gap-2">
-          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('openings')"></p-button>
-          <p-button label="Enregistrer" severity="primary" size="small" (onClick)="saveOpenings()"></p-button>
-        </div>
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-3">
-      <span class="text-base">Merci de sélectionner les jours d’ouverture</span>
-
-      <div class="flex gap-2 flex-wrap">
-        <p-button
-          *ngFor="let day of days"
-          [label]="day.label"
-          [severity]="day.selected ? 'primary' : 'secondary'"
-          (onClick)="toggleDay(day)"
-          class="tiny"
-          [disabled]="!isEditingOpenings">
-        </p-button>
-      </div>
-    </div>
-
-    <ng-container *ngFor="let day of days">
-      <div class="flex items-start flex-wrap gap-3" *ngIf="day.selected">
-        <div class="flex items-center gap-4 font-semibold mt-1.5 w-[110px]">{{ day.fullLabel }}</div>
-
-        <div class="flex flex-col gap-2">
-          <ng-container *ngFor="let slot of day.slots; let i = index">
-            <div class="flex items-center flex-wrap gap-2">
-              <p-datepicker
-                inputId="from-{{day.value}}-{{i}}"
-                class="w-[84px] small"
-                [(ngModel)]="slot.from"
-                [timeOnly]="true"
-                [disabled]="!isEditingOpenings" />
-              <p-datepicker
-                inputId="to-{{day.value}}-{{i}}"
-                class="w-[84px] small"
-                [(ngModel)]="slot.to"
-                [timeOnly]="true"
-                [disabled]="!isEditingOpenings" />
-
-              <!-- add slot (+) -->
-              <button
-                *ngIf="i === 0"
-                class="text-sm ml-2 font-semibold"
-                [class.cursor-pointer]="isEditingOpenings"
-                [disabled]="!isEditingOpenings"
-                (click)="isEditingOpenings && addTimeSlot(day)">
-                +
-              </button>
+    <!-- ================== OUVERTURE ================== -->
+    <div class="card">
+        <div class="flex items-start justify-between w-full">
+            <div class="flex flex-col gap-3">
+                <h3 class="text-xl font-medium">Gestion des horaires d’ouverture</h3>
+                <span class="text-base">Ici vous gérez les horaires d’ouverture de votre établissement et la prise de
+                    RDV en ligne</span>
             </div>
-          </ng-container>
-        </div>
-      </div>
-    </ng-container>
 
-    <!-- Display duration granularity -->
-    <div class="flex items-start flex-wrap gap-3 mt-2">
-      <div class="flex items-center gap-4 font-semibold mt-1.5">Durée d’affichage des créneaux</div>
-      <div class="flex flex-col gap-2">
-        <div class="flex items-center flex-wrap gap-2">
-          <input pInputText type="number" pSize="small" class="w-[72px]" [(ngModel)]="slotDisplayValue" [disabled]="!isEditingOpenings"/>
-          <p-select [options]="unitOptions"
-          [(ngModel)]="bookingUntilUnit"
-          optionLabel="label"
-          optionValue="value"
-          size="small"
-          appendTo="body"
-          [disabled]="!isEditingBooking">
-</p-select>
+            <!-- actions -->
+            <div class="flex items-center gap-2">
+                <p-button *ngIf="!isEditingOpenings" [text]="true" [rounded]="true" icon="pi pi-pencil"
+                    (onClick)="startEdit('openings')" aria-label="Modifier les horaires">
+                </p-button>
+
+                <div *ngIf="isEditingOpenings" class="flex items-center gap-2">
+                    <p-button label="Annuler" severity="secondary" size="small"
+                        (onClick)="cancelEdit('openings')"></p-button>
+                    <p-button label="Enregistrer" severity="primary" size="small" (onClick)="saveOpenings()"></p-button>
+                </div>
+            </div>
         </div>
-      </div>
+
+        <div class="flex flex-col gap-3">
+            <span class="text-base">Merci de sélectionner les jours d’ouverture</span>
+
+            <div class="flex gap-2 flex-wrap">
+                <p-button *ngFor="let day of days" [label]="day.label"
+                    [severity]="day.selected ? 'primary' : 'secondary'" (onClick)="toggleDay(day)" class="tiny"
+                    [disabled]="!isEditingOpenings">
+                </p-button>
+            </div>
+        </div>
+
+        <ng-container *ngFor="let day of days">
+            <div class="flex items-start flex-wrap gap-3" *ngIf="day.selected">
+                <div class="flex items-center gap-4 font-semibold mt-1.5 w-[110px]">{{ day.fullLabel }}</div>
+
+                <div class="flex flex-col gap-2">
+                    <ng-container *ngFor="let slot of day.slots; let i = index">
+                        <div class="flex items-center flex-wrap gap-2">
+                            <p-datepicker inputId="from-{{day.value}}-{{i}}" class="w-[84px] small"
+                                [(ngModel)]="slot.from" [timeOnly]="true" [disabled]="!isEditingOpenings" />
+                            <p-datepicker inputId="to-{{day.value}}-{{i}}" class="w-[84px] small" [(ngModel)]="slot.to"
+                                [timeOnly]="true" [disabled]="!isEditingOpenings" />
+
+                            <!-- add slot (+) -->
+                            <button *ngIf="i === 0" class="text-sm ml-2 font-semibold"
+                                [class.cursor-pointer]="isEditingOpenings" [disabled]="!isEditingOpenings"
+                                (click)="isEditingOpenings && addTimeSlot(day)">
+                                +
+                            </button>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- Display duration granularity -->
+        <div class="flex items-start flex-wrap gap-3 mt-2">
+            <div class="flex items-center gap-4 font-semibold mt-1.5">Durée d’affichage des créneaux</div>
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center flex-wrap gap-2">
+                    <input pInputText type="number" pSize="small" class="w-[72px]" [(ngModel)]="slotDisplayValue"
+                        [disabled]="!isEditingOpenings" />
+                    <p-select [options]="unitOptions" [(ngModel)]="bookingUntilUnit" optionLabel="label"
+                        optionValue="value" [disabled]="!isEditingBooking" size="small" appendTo="body"
+                        dropdownIcon="null">
+                    </p-select>
+                </div>
+            </div>
+        </div>
+
+        <small *ngIf="msgOpenings" class="text-green-700 mt-2 block">{{ msgOpenings }}</small>
+        <small *ngIf="errOpenings" class="text-red-600 mt-2 block">{{ errOpenings }}</small>
     </div>
 
-    <small *ngIf="msgOpenings" class="text-green-700 mt-2 block">{{ msgOpenings }}</small>
-    <small *ngIf="errOpenings" class="text-red-600 mt-2 block">{{ errOpenings }}</small>
-  </div>
+    <!-- ================== PRISE RDV EN LIGNE ================== -->
+    <div class="card">
+        <div class="flex items-start justify-between w-full">
+            <div class="flex flex-col gap-3">
+                <h3 class="text-xl font-medium">Gestion de prise RDV en ligne</h3>
+                <span class="text-base font-medium">Prise de RDV en ligne :</span>
+            </div>
 
-  <!-- ================== PRISE RDV EN LIGNE ================== -->
-  <div class="card">
-    <div class="flex items-start justify-between w-full">
-      <div class="flex flex-col gap-3">
-        <h3 class="text-xl font-medium">Gestion de prise RDV en ligne</h3>
-        <span class="text-base font-medium">Prise de RDV en ligne :</span>
-      </div>
+            <div class="flex items-center gap-2">
+                <p-button *ngIf="!isEditingBooking" [text]="true" [rounded]="true" icon="pi pi-pencil"
+                    (onClick)="startEdit('booking')" aria-label="Modifier la prise de RDV">
+                </p-button>
 
-      <div class="flex items-center gap-2">
-        <p-button
-          *ngIf="!isEditingBooking"
-          [text]="true"
-          [rounded]="true"
-          icon="pi pi-pencil"
-          (onClick)="startEdit('booking')"
-          aria-label="Modifier la prise de RDV">
-        </p-button>
-
-        <div *ngIf="isEditingBooking" class="flex items-center gap-2">
-          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('booking')"></p-button>
-          <p-button label="Enregistrer" severity="primary" size="small" (onClick)="saveBooking()"></p-button>
+                <div *ngIf="isEditingBooking" class="flex items-center gap-2">
+                    <p-button label="Annuler" severity="secondary" size="small"
+                        (onClick)="cancelEdit('booking')"></p-button>
+                    <p-button label="Enregistrer" severity="primary" size="small" (onClick)="saveBooking()"></p-button>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="flex flex-col gap-3">
-      <div class="flex flex-col gap-2 flex-wrap">
-        <div class="flex items-center gap-1">
-          <span class="mr-2.5">Jusqu’au</span>
-          <input pInputText type="number" pSize="small" class="w-[72px]" [(ngModel)]="bookingUntilValue" [disabled]="!isEditingBooking"/>
-          <p-select [options]="unitOptions"
-                    [(ngModel)]="bookingUntilUnit"
-                    optionLabel="label"
-                    optionValue="value"
-                    size="small"
-                    appendTo="body"
-                    dropdownIcon="null"
-                    [disabled]="!isEditingBooking">
-          </p-select>
-          <span class="ml-2.5">avant le RDV</span>
+        <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-2 flex-wrap">
+                <div class="flex items-center gap-1">
+                    <span class="mr-2.5">Jusqu’au</span>
+                    <input pInputText type="number" pSize="small" class="w-[72px]" [(ngModel)]="bookingUntilValue"
+                        [disabled]="!isEditingBooking" />
+                    <p-select [options]="unitOptions" [(ngModel)]="bookingUntilUnit" optionLabel="label"
+                        optionValue="value" size="small" appendTo="body" dropdownIcon="null"
+                        [disabled]="!isEditingBooking">
+                    </p-select>
+                    <span class="ml-2.5">avant le RDV</span>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="flex flex-col gap-3">
-      <span class="text-base font-medium">Possibilité de prise de RDV en ligne :</span>
-      <div class="flex items-center gap-1 flex-wrap">
-        <span class="mr-2.5">Avant le RDV</span>
-        <input pInputText type="number" pSize="small" class="w-[72px]" [(ngModel)]="bookingFromValue" [disabled]="!isEditingBooking"/>
-        <p-select [options]="unitOptions"
-                  [(ngModel)]="bookingFromUnit"
-                  optionLabel="label"
-                  optionValue="value"
-                  size="small"
-                  appendTo="body"
-                  dropdownIcon="null"
-                  [disabled]="!isEditingBooking">
-        </p-select>
-      </div>
-    </div>
-
-    <small *ngIf="msgBooking" class="text-green-700 mt-2 block">{{ msgBooking }}</small>
-    <small *ngIf="errBooking" class="text-red-600 mt-2 block">{{ errBooking }}</small>
-  </div>
-
-  <!-- ================== ANNULATION ================== -->
-  <div class="card">
-    <div class="flex items-start justify-between w-full">
-      <div class="flex flex-col gap-3">
-        <h3 class="text-xl font-medium">Gestion d’annulation RDV en ligne</h3>
-        <span class="text-base font-medium">Annulation du RDV en ligne :</span>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <p-button
-          *ngIf="!isEditingCancel"
-          [text]="true"
-          [rounded]="true"
-          icon="pi pi-pencil"
-          (onClick)="startEdit('cancel')"
-          aria-label="Modifier la politique d’annulation">
-        </p-button>
-
-        <div *ngIf="isEditingCancel" class="flex items-center gap-2">
-          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('cancel')"></p-button>
-          <p-button label="Enregistrer" severity="primary" size="small" (onClick)="saveCancel()"></p-button>
+        <div class="flex flex-col gap-3">
+            <span class="text-base font-medium">Possibilité de prise de RDV en ligne :</span>
+            <div class="flex items-center gap-1 flex-wrap">
+                <span class="mr-2.5">Avant le RDV</span>
+                <input pInputText type="number" pSize="small" class="w-[72px]" [(ngModel)]="bookingFromValue"
+                    [disabled]="!isEditingBooking" />
+                <p-select [options]="unitOptions" [(ngModel)]="bookingFromUnit" optionLabel="label" optionValue="value"
+                    size="small" appendTo="body" dropdownIcon="null" [disabled]="!isEditingBooking">
+                </p-select>
+            </div>
         </div>
-      </div>
+
+        <small *ngIf="msgBooking" class="text-green-700 mt-2 block">{{ msgBooking }}</small>
+        <small *ngIf="errBooking" class="text-red-600 mt-2 block">{{ errBooking }}</small>
     </div>
 
-    <div class="flex flex-col gap-3">
-      <div class="flex flex-col gap-2 flex-wrap">
-        <div class="flex items-center gap-1">
-          <span class="mr-2.5">Jusqu’au</span>
-          <input pInputText type="number" pSize="small" class="w-[72px]" [(ngModel)]="cancelValue" [disabled]="!isEditingCancel"/>
-          <p-select [options]="unitOptions"
-                    [(ngModel)]="cancelUnit"
-                    optionLabel="label"
-                    optionValue="value"
-                    size="small"
-                    appendTo="body"
-                    dropdownIcon="null"
-                    [disabled]="!isEditingCancel">
-          </p-select>
-          <span class="ml-2.5">avant le RDV</span>
+    <!-- ================== ANNULATION ================== -->
+    <div class="card">
+        <div class="flex items-start justify-between w-full">
+            <div class="flex flex-col gap-3">
+                <h3 class="text-xl font-medium">Gestion d’annulation RDV en ligne</h3>
+                <span class="text-base font-medium">Annulation du RDV en ligne :</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <p-button *ngIf="!isEditingCancel" [text]="true" [rounded]="true" icon="pi pi-pencil"
+                    (onClick)="startEdit('cancel')" aria-label="Modifier la politique d’annulation">
+                </p-button>
+
+                <div *ngIf="isEditingCancel" class="flex items-center gap-2">
+                    <p-button label="Annuler" severity="secondary" size="small"
+                        (onClick)="cancelEdit('cancel')"></p-button>
+                    <p-button label="Enregistrer" severity="primary" size="small" (onClick)="saveCancel()"></p-button>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <small *ngIf="msgCancel" class="text-green-700 mt-2 block">{{ msgCancel }}</small>
-    <small *ngIf="errCancel" class="text-red-600 mt-2 block">{{ errCancel }}</small>
-  </div>
+        <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-2 flex-wrap">
+                <div class="flex items-center gap-1">
+                    <span class="mr-2.5">Jusqu’au</span>
+                    <input pInputText type="number" pSize="small" class="w-[72px]" [(ngModel)]="cancelValue"
+                        [disabled]="!isEditingCancel" />
+                    <p-select [options]="unitOptions" [(ngModel)]="cancelUnit" optionLabel="label" optionValue="value"
+                        size="small" appendTo="body" dropdownIcon="null" [disabled]="!isEditingCancel">
+                    </p-select>
+                    <span class="ml-2.5">avant le RDV</span>
+                </div>
+            </div>
+        </div>
+
+        <small *ngIf="msgCancel" class="text-green-700 mt-2 block">{{ msgCancel }}</small>
+        <small *ngIf="errCancel" class="text-red-600 mt-2 block">{{ errCancel }}</small>
+    </div>
 </div>

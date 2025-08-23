@@ -92,7 +92,7 @@
                   (onClick)="openCategories()"
                   [disabled]="!isEditingAbout"></p-button>
 
-        <p-button severity="primary" label="Sauvegarder" size="small"
+        <p-button severity="primary" label="Sauvegarder" size="small" class="tiny"
                   (onClick)="saveCategories()"
                   [disabled]="!isEditingAbout || selectedIds.size===0"></p-button>
       </div>
@@ -111,7 +111,7 @@
           <ng-container *ngIf="overLimit" class="text-red-500"> — trop long</ng-container>
         </span>
 
-        <p-button label="Sauvegarder" severity="primary" size="small"
+        <p-button label="Sauvegarder" severity="primary" size="small" class="tiny"
                   [disabled]="!isEditingAbout || loading || overLimit"
                   (onClick)="saveDescription()"></p-button>
       </div>

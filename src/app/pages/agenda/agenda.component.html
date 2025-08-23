@@ -1,28 +1,18 @@
 <!-- Top buttons strip -->
-<div class="agenda-tabs">
-    
-  <button pButton type="button"
-          (click)="setTab('agenda')"
-          [class.active]="isActive('agenda')"
-          label="Agenda"
-          icon="pi pi-calendar"></button>
-  <button pButton type="button"
-          (click)="setTab('add')"
-          [class.active]="isActive('add')"
-          label="Ajouter reza"
-          icon="pi pi-plus"></button>
-
-  <button pButton type="button"
-          (click)="setTab('pending')"
-          [class.active]="isActive('pending')"
-          label="Reza en attente"
-          icon="pi pi-clock"></button>
-
+<div class="tab-container">
+        <div class="tab-buttons">
+                <p-button (click)="setTab('agenda')" label="Agenda" class="tab-button tiny" size="small"
+                        [severity]="isActive('agenda') ? 'primary' : 'secondary'"></p-button>
+                <p-button (click)="setTab('pending')" label="REZA en attente" class="tab-button tiny" size="small"
+                        [severity]="isActive('pending') ? 'primary' : 'secondary'"></p-button>
+                <p-button (click)="setTab('add')" label="Ajouter une REZA" class="tab-button tiny" size="small"
+                        [severity]="isActive('add') ? 'primary' : 'secondary'"></p-button>
+        </div>
 </div>
 
 <!-- Content area -->
 <div class="agenda-body">
-  <app-agenda-main *ngIf="isActive('agenda')"></app-agenda-main>
-  <app-add-reza *ngIf="isActive('add')"></app-add-reza>
-  <app-pending-reza *ngIf="isActive('pending')"></app-pending-reza>
+        <app-agenda-main *ngIf="isActive('agenda')"></app-agenda-main>
+        <app-add-reza *ngIf="isActive('add')"></app-add-reza>
+        <app-pending-reza *ngIf="isActive('pending')"></app-pending-reza>
 </div>
