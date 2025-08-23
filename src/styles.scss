@@ -3,9 +3,10 @@
 @tailwind utilities;
 @import "primeicons/primeicons.css";
 @import 'assets/fonts/inter/inter.css';
+@import 'assets/fonts/montserrat/montserrat.css';
 
 html {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Montserrat', 'Inter', sans-serif;
 }
 
 body {
