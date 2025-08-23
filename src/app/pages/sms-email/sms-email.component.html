@@ -19,188 +19,254 @@
 </div>
 
 <!-- Tabs -->
-<div class="tab-strip">
-  <button pButton type="button"
-          (click)="setTab('sms')"
-          [class.active]="isActive('sms')"
-          icon="pi pi-comment"
-          label="Campagne SMS"></button>
+<div class="tab-buttons">
+  <p-button (click)="setTab('sms')" label="Campagne SMS" class="tab-button tiny" size="small"
+    [severity]="isActive('sms') ? 'primary' : 'secondary'">
+  </p-button>
 
-  <button pButton type="button"
-          (click)="setTab('email')"
-          [class.active]="isActive('email')"
-          icon="pi pi-envelope"
-          label="Campagne Email"></button>
+  <p-button (click)="setTab('email')" label="Campagne Email" class="tab-button tiny" size="small"
+    [severity]="isActive('email') ? 'primary' : 'secondary'">
+  </p-button>
 
-  <button pButton type="button"
-          (click)="setTab('history')"
-          [class.active]="isActive('history')"
-          icon="pi pi-clock"
-          label="Historique"></button>
+  <p-button (click)="setTab('history')" label="Historique" class="tab-button tiny" size="small"
+    [severity]="isActive('history') ? 'primary' : 'secondary'">
+  </p-button>
 </div>
 
-<!-- SMS TAB -->
-<div class="panel" *ngIf="isActive('sms')">
-  <div class="form-grid">
-    <div class="field">
-      <label>Expéditeur</label>
-      <input pInputText [(ngModel)]="smsFrom" placeholder="Nom expéditeur (11 chars max)" />
-    </div>
+<div class="config-wrapper">
 
-    <div class="field">
-      <label>Destinataires</label>
-      <p-chips [(ngModel)]="smsTo" separator="," placeholder="+33..., +216..."></p-chips>
-      <small class="hint">Saisir des numéros séparés par des virgules ou Entrée.</small>
-    </div>
+  <!-- SMS TAB -->
+  <div class="card" *ngIf="isActive('sms')">
+    <!-- header -->
+    <div class="flex items-start justify-between w-full">
+      <div class="flex flex-col gap-2">
+        <h3 class="text-lg font-medium">Campagne SMS</h3>
+        <span class="text-sm text-gray-600">Configurez l’expéditeur, les destinataires et le message</span>
+      </div>
 
-    <div class="field col-12">
-      <label>Message</label>
-      <textarea pInputTextarea [(ngModel)]="smsMessage" rows="5" placeholder="Votre message SMS…"></textarea>
-      <div class="sms-meter">
-        <span>{{ smsChars }} caractères</span>
-        <span>•</span>
-        <span>{{ smsSegments }} segment(s)</span>
+      <!-- optional quick action -->
+      <div class="flex items-center gap-2">
+        <p-button [text]="true" icon="pi pi-eye" label="Aperçu" (onClick)="openSmsPreview()">
+        </p-button>
       </div>
     </div>
 
-    <div class="row">
-      <div class="inline">
-        <p-inputSwitch [(ngModel)]="smsSchedule"></p-inputSwitch>
-        <span>Programmer l’envoi</span>
+    <!-- body -->
+    <div class="form-group">
+      <!-- Expéditeur -->
+      <div class="input-wrapper">
+        <label class="text-sm">Expéditeur</label>
+        <input pInputText [(ngModel)]="smsFrom" placeholder="Nom expéditeur (11 chars max)" />
       </div>
-      <p-datepicker
-        [(ngModel)]="smsScheduleAt"
-        [showTime]="true"
-        hourFormat="24"
-        iconDisplay="input"
-        [disabled]="!smsSchedule"
-        placeholder="Date & heure">
-      </p-datepicker>
-    </div>
 
-    <div class="actions">
-      <span class="test">
-        <input pInputText [(ngModel)]="smsTestNumber" placeholder="Numéro test" />
-        <button pButton type="button" label="Envoyer test" (click)="sendSmsTest()" class="p-button-outlined"></button>
-      </span>
+      <!-- Destinataires -->
+      <div class="input-wrapper">
+        <label class="text-sm">Destinataires</label>
+        <p-chips [(ngModel)]="smsTo" separator="," placeholder="+33..., +216..."></p-chips>
+        <small class="hint">Saisir des numéros séparés par des virgules ou Entrée.</small>
+      </div>
 
-      <span class="send">
-        <button pButton type="button" label="Aperçu" icon="pi pi-eye" class="p-button-text" (click)="openSmsPreview()"></button>
-        <button pButton type="button" label="Programmer" icon="pi pi-clock" (click)="scheduleSms()" [disabled]="!smsSchedule || !smsScheduleAt"></button>
-        <button pButton type="button" label="Envoyer maintenant" icon="pi pi-send" (click)="sendSmsNow()" severity="primary"></button>
-      </span>
+      <!-- Message -->
+      <div class="input-wrapper">
+        <label class="text-sm">Message</label>
+
+        <textarea pTextarea rows="5" cols="30" [(ngModel)]="smsMessage" placeholder="Votre message SMS…"></textarea>
+
+        <div class="flex align-center gap-2">
+          <span>{{ smsChars }} caractères</span>
+          <span>•</span>
+          <span>{{ smsSegments }} segment(s)</span>
+        </div>
+      </div>
+
+      <!-- Programmation -->
+      <div class="flex items-center gap-4 programmation">
+        <div class="flex items-center gap-2">
+          <label class="text-sm">Programmer l’envoi</label>
+          <p-inputSwitch [(ngModel)]="smsSchedule"></p-inputSwitch>
+        </div>
+        <div class="input-wrapper">
+          <label class="text-sm">Date & heure</label>
+          <p-datepicker [(ngModel)]="smsScheduleAt" [showTime]="true" hourFormat="24" iconDisplay="input"
+            [disabled]="!smsSchedule" placeholder="Date & heure">
+          </p-datepicker>
+        </div>
+      </div>
+
+      <!-- actions -->
+      <div class="actions flex items-center justify-between gap-2 mt-4">
+        <div class="input-wrapper">
+          <span class="flex items-center gap-2">
+            <input pInputText [(ngModel)]="smsTestNumber" placeholder="Numéro test" />
+            <p-button label="Envoyer test" [outlined]="true" (onClick)="sendSmsTest()">
+            </p-button>
+          </span>
+        </div>
+
+        <span class="flex items-center gap-2">
+          <p-button label="Programmer" icon="pi pi-clock" (onClick)="scheduleSms()"
+            [disabled]="!smsSchedule || !smsScheduleAt">
+          </p-button>
+
+          <p-button label="Envoyer maintenant" icon="pi pi-send" severity="primary" (onClick)="sendSmsNow()">
+          </p-button>
+        </span>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- EMAIL TAB -->
-<div class="panel" *ngIf="isActive('email')">
-  <div class="form-grid">
-    <div class="row two">
-      <div class="field">
-        <label>Nom expéditeur</label>
-        <input pInputText [(ngModel)]="emailFromName" />
+
+  <!-- EMAIL TAB -->
+  <div class="card" *ngIf="isActive('email')">
+    <!-- header -->
+    <div class="flex items-start justify-between w-full">
+      <div class="flex flex-col gap-2">
+        <h3 class="text-lg font-medium">Campagne Email</h3>
+        <span class="text-sm text-gray-600">Configurez l’expéditeur, l’objet et le contenu du mail</span>
       </div>
-      <div class="field">
-        <label>Email expéditeur</label>
-        <input pInputText [(ngModel)]="emailFromEmail" />
+
+      <!-- optional quick action -->
+      <div class="flex items-center gap-2">
+        <p-button [text]="true" icon="pi pi-eye" label="Aperçu" (onClick)="openEmailPreview()">
+        </p-button>
       </div>
     </div>
 
-    <div class="field">
-      <label>Destinataires</label>
-      <p-chips [(ngModel)]="emailTo" separator="," placeholder="email1@…, email2@…"></p-chips>
-    </div>
-
-    <div class="field">
-      <label>Objet</label>
-      <input pInputText [(ngModel)]="emailSubject" placeholder="Objet du mail" />
-    </div>
-
-    <div class="field">
-      <label>Template</label>
-      <p-dropdown [options]="emailTemplates" [(ngModel)]="emailTemplate" optionLabel="label" optionValue="value" appendTo="body"></p-dropdown>
-    </div>
-
-    <div class="field col-12">
-      <label>Contenu</label>
-      <textarea pInputTextarea [(ngModel)]="emailBody" rows="8" placeholder="HTML ou texte…"></textarea>
-      <small class="hint">Éditeur simple pour la maquette. Remplacer plus tard par un éditeur riche.</small>
-    </div>
-
-    <div class="row">
-      <div class="inline">
-        <p-inputSwitch [(ngModel)]="emailSchedule"></p-inputSwitch>
-        <span>Programmer l’envoi</span>
+    <!-- body -->
+    <div class="form-group">
+      <!-- Expéditeur name + email -->
+      <div class="flex items-center gap-4">
+        <div class="input-wrapper">
+          <label class="text-sm">Nom expéditeur</label>
+          <input pInputText [(ngModel)]="emailFromName" />
+        </div>
+        <div class="input-wrapper">
+          <label class="text-sm">Email expéditeur</label>
+          <input pInputText [(ngModel)]="emailFromEmail" />
+        </div>
       </div>
-      <p-datepicker
-        [(ngModel)]="emailScheduleAt"
-        [showTime]="true"
-        hourFormat="24"
-        iconDisplay="input"
-        [disabled]="!emailSchedule"
-        placeholder="Date & heure">
-      </p-datepicker>
-    </div>
 
-    <div class="actions">
-      <span class="test">
-        <input pInputText [(ngModel)]="emailTestAddress" placeholder="Adresse test" />
-        <button pButton type="button" label="Envoyer test" (click)="sendEmailTest()" class="p-button-outlined"></button>
-      </span>
+      <!-- Destinataires -->
+      <div class="input-wrapper">
+        <label class="text-sm">Destinataires</label>
+        <p-chips [(ngModel)]="emailTo" separator="," placeholder="email1@…, email2@…"></p-chips>
+      </div>
 
-      <span class="send">
-        <button pButton type="button" label="Aperçu" icon="pi pi-eye" class="p-button-text" (click)="openEmailPreview()"></button>
-        <button pButton type="button" label="Programmer" icon="pi pi-clock" (click)="scheduleEmail()" [disabled]="!emailSchedule || !emailScheduleAt"></button>
-        <button pButton type="button" label="Envoyer maintenant" icon="pi pi-send" (click)="sendEmailNow()" severity="primary"></button>
-      </span>
+      <!-- Objet -->
+      <div class="input-wrapper">
+        <label class="text-sm">Objet</label>
+        <input pInputText [(ngModel)]="emailSubject" placeholder="Objet du mail" />
+      </div>
+
+      <!-- Template -->
+      <div class="input-wrapper">
+        <label class="text-sm">Template</label>
+        <p-dropdown [options]="emailTemplates" [(ngModel)]="emailTemplate" optionLabel="label" optionValue="value"
+          appendTo="body">
+        </p-dropdown>
+      </div>
+
+      <!-- Contenu -->
+      <div class="input-wrapper">
+        <label class="text-sm">Contenu</label>
+        <textarea pTextarea [(ngModel)]="emailBody" rows="8" placeholder="HTML ou texte…"></textarea>
+        <small class="hint">Éditeur simple pour la maquette. Remplacer plus tard par un éditeur riche.</small>
+      </div>
+
+      <!-- Programmation -->
+      <div class="flex items-center gap-4 programmation">
+        <div class="flex items-center gap-2">
+          <label class="text-sm">Programmer l’envoi</label>
+          <p-inputSwitch [(ngModel)]="emailSchedule"></p-inputSwitch>
+        </div>
+        <div class="input-wrapper">
+          <label class="text-sm">Date & heure</label>
+          <p-datepicker [(ngModel)]="emailScheduleAt" [showTime]="true" hourFormat="24" iconDisplay="input"
+            [disabled]="!emailSchedule" placeholder="Date & heure">
+          </p-datepicker>
+        </div>
+      </div>
+
+      <!-- actions -->
+      <div class="actions flex items-center justify-between gap-2 mt-4">
+        <div class="input-wrapper">
+          <span class="flex items-center gap-2">
+            <input pInputText [(ngModel)]="emailTestAddress" placeholder="Adresse test" />
+            <p-button label="Envoyer test" [outlined]="true" (onClick)="sendEmailTest()">
+            </p-button>
+          </span>
+        </div>
+
+        <span class="flex items-center gap-2">
+          <p-button label="Programmer" icon="pi pi-clock" (onClick)="scheduleEmail()"
+            [disabled]="!emailSchedule || !emailScheduleAt">
+          </p-button>
+
+          <p-button label="Envoyer maintenant" icon="pi pi-send" severity="primary" (onClick)="sendEmailNow()">
+          </p-button>
+        </span>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- HISTORY TAB -->
-<div class="panel" *ngIf="isActive('history')">
-  <p-table [value]="history" [paginator]="true" [rows]="8" styleClass="hist-table">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>Type</th>
-        <th>Titre</th>
-        <th>Envoyé le</th>
-        <th>Statut</th>
-        <th class="right">Stats</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-r>
-      <tr>
-        <td>{{ r.type }}</td>
-        <td class="title">{{ r.title }}</td>
-        <td>{{ r.sentAt | date:'EEEE dd MMM yyyy, HH:mm' }}</td>
-        <td><p-tag [severity]="severity(r.status)" [value]="r.status"></p-tag></td>
-        <td class="right mono">
-          <ng-container *ngIf="r.stats; else dash">
-            <span *ngIf="r.type==='Email'">
-              envoyés {{ r.stats?.sent ?? 0 }},
-              délivrés {{ r.stats?.delivered ?? 0 }},
-              ouverts {{ r.stats?.opened ?? 0 }},
-              clics {{ r.stats?.clicked ?? 0 }}
-            </span>
-            <span *ngIf="r.type==='SMS'">
-              envoyés {{ r.stats?.sent ?? 0 }},
-              délivrés {{ r.stats?.delivered ?? 0 }}
-            </span>
-          </ng-container>
-          <ng-template #dash>—</ng-template>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr><td colspan="5" class="empty">Aucun envoi pour l’instant.</td></tr>
-    </ng-template>
-  </p-table>
+
+  <!-- HISTORY TAB -->
+  <div class="card" *ngIf="isActive('history')">
+    <div class="flex items-start justify-between w-full">
+      <div class="flex flex-col gap-2">
+        <h3 class="text-lg font-medium">Historique des campagnes</h3>
+        <span class="text-sm text-gray-600">Suivi des envois SMS et Email</span>
+      </div>
+      <!-- (optional) actions space kept for consistency -->
+      <div class="flex items-center gap-2"></div>
+    </div>
+
+    <p-table [value]="history" [paginator]="true" [rows]="8" styleClass="hist-table" class="w-full">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Type</th>
+          <th>Titre</th>
+          <th>Envoyé le</th>
+          <th>Statut</th>
+          <th class="right">Stats</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-r>
+        <tr>
+          <td>{{ r.type }}</td>
+          <td class="title">{{ r.title }}</td>
+          <td>{{ r.sentAt | date:'EEEE dd MMM yyyy, HH:mm' }}</td>
+          <td><p-tag [severity]="severity(r.status)" [value]="r.status"></p-tag></td>
+          <td class="right mono">
+            <ng-container *ngIf="r.stats; else dash">
+              <span *ngIf="r.type==='Email'">
+                envoyés {{ r.stats?.sent ?? 0 }},
+                délivrés {{ r.stats?.delivered ?? 0 }},
+                ouverts {{ r.stats?.opened ?? 0 }},
+                clics {{ r.stats?.clicked ?? 0 }}
+              </span>
+              <span *ngIf="r.type==='SMS'">
+                envoyés {{ r.stats?.sent ?? 0 }},
+                délivrés {{ r.stats?.delivered ?? 0 }}
+              </span>
+            </ng-container>
+            <ng-template #dash>—</ng-template>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" class="empty">Aucun envoi pour l’instant.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
 </div>
 
 <!-- PREVIEW DIALOGS -->
-<p-dialog [(visible)]="previewSmsVisible" [modal]="true" header="Aperçu SMS" [style]="{width:'26rem'}" [draggable]="false" [resizable]="false">
+<p-dialog [(visible)]="previewSmsVisible" [modal]="true" header="Aperçu SMS" [style]="{width:'26rem'}"
+  [draggable]="false" [resizable]="false">
   <div class="sms-preview">
     <div class="phone">
       <div class="bubble">{{ smsMessage || 'Votre SMS apparaîtra ici…' }}</div>
@@ -208,11 +274,13 @@
   </div>
 </p-dialog>
 
-<p-dialog [(visible)]="previewEmailVisible" [modal]="true" header="Aperçu Email" [style]="{width:'48rem', maxWidth:'92vw'}" [draggable]="false" [resizable]="false">
+<p-dialog [(visible)]="previewEmailVisible" [modal]="true" header="Aperçu Email"
+  [style]="{width:'48rem', maxWidth:'92vw'}" [draggable]="false" [resizable]="false">
   <div class="email-preview">
     <div class="header">
       <div><strong>De :</strong> {{ emailFromName }} &lt;{{ emailFromEmail }}&gt;</div>
-      <div><strong>À :</strong> {{ (emailTo || []).slice(0,3).join(', ') }}<span *ngIf="emailTo.length>3">, …</span></div>
+      <div><strong>À :</strong> {{ (emailTo || []).slice(0,3).join(', ') }}<span *ngIf="emailTo.length>3">, …</span>
+      </div>
       <div><strong>Objet :</strong> {{ emailSubject }}</div>
     </div>
     <div class="body" [innerHTML]="emailBody"></div>

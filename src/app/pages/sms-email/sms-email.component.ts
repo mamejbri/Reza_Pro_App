@@ -12,6 +12,7 @@ import { TagModule } from 'primeng/tag';
 import { Dialog } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { DatePicker } from 'primeng/datepicker';
+import { Textarea } from 'primeng/textarea';
 
 type TabKey = 'sms' | 'email' | 'history';
 
@@ -31,7 +32,7 @@ interface HistoryRow {
     CommonModule, FormsModule,
     ButtonModule, InputTextModule, InputTextModule, ChipsModule,
     DropdownModule, InputSwitchModule, TableModule, TagModule,
-    Dialog, TooltipModule, DatePicker
+    Dialog, TooltipModule, DatePicker, Textarea
   ],
   templateUrl: './sms-email.component.html',
   styleUrls: ['./sms-email.component.scss']
@@ -110,13 +111,13 @@ export class SmsEmailComponent {
 
   // ---------------- History (static)
   history: HistoryRow[] = [
-    { id: '1', type: 'SMS',   title: 'Relance RDV 24h',  sentAt: '2025-08-11T10:15:00', status: 'Sent',      stats: { sent: 120, delivered: 118 } },
-    { id: '2', type: 'Email', title: 'Newsletter Août',  sentAt: '2025-08-10T16:30:00', status: 'Sent',      stats: { sent: 980, delivered: 965, opened: 642, clicked: 221 } },
-    { id: '3', type: 'SMS',   title: 'Promo Lash Lift',  sentAt: '2025-08-09T12:00:00', status: 'Failed' },
+    { id: '1', type: 'SMS', title: 'Relance RDV 24h', sentAt: '2025-08-11T10:15:00', status: 'Sent', stats: { sent: 120, delivered: 118 } },
+    { id: '2', type: 'Email', title: 'Newsletter Août', sentAt: '2025-08-10T16:30:00', status: 'Sent', stats: { sent: 980, delivered: 965, opened: 642, clicked: 221 } },
+    { id: '3', type: 'SMS', title: 'Promo Lash Lift', sentAt: '2025-08-09T12:00:00', status: 'Failed' },
     { id: '4', type: 'Email', title: 'Réouverture Dim.', sentAt: '2025-08-18T09:00:00', status: 'Scheduled' }
   ];
 
-  severity(status: HistoryRow['status']): 'success'|'info'|'warning'|'danger'|'secondary' {
+  severity(status: HistoryRow['status']): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
     switch (status) {
       case 'Sent': return 'success';
       case 'Scheduled': return 'info';

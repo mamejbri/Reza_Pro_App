@@ -1,18 +1,26 @@
-<!-- avis-contestes.component.html -->
-<div class="p-4 bg-white rounded-lg shadow">
-  <h3 class="text-lg font-semibold mb-4">Avis contestés</h3>
-  <div *ngFor="let avis of avisContestes" class="p-4 border rounded-lg bg-gray-50">
-    <div class="flex items-center gap-2 mb-2">
-      <span class="font-medium">Client</span>
-      <span>
-        <i *ngFor="let s of [1,2,3,4,5]; let i=index"
-           class="pi"
-           [ngClass]="i < avis.note ? 'pi-star-fill text-orange-500' : 'pi-star text-gray-400'">
-        </i>
-      </span>
-      <span class="text-sm text-gray-500">{{avis.date}}</span>
-      <a href="#" class="text-sm text-blue-600 underline">Prestation lié à cet avis</a>
+<div class="config-wrapper">
+  <div class="card">
+    <div class="flex flex-row gap-2 items-center">
+      <h3 class="text-xl font-medium">Avis contestés</h3>
     </div>
-    <p class="text-gray-700">{{avis.commentaire}}</p>
+    <div class="flex flex-col gap-3 w-full">
+      <div class="prestation-wrapper" *ngFor="let avis of avisContestes">
+        <div class="flex gap-2 w-full flex-wrap py-3">
+          <div class="text-wrapper flex items-center gap-2 grow">
+            <span class="text-lg font-medium">Client</span>
+            <span class="flex items-center gap-1">
+              <ng-container *ngFor="let star of [1,2,3,4,5]; let i = index">
+                <i class="pi pi-star-fill" [ngStyle]="{ color: i < avis.note ? '#F3802F' : '#7A7A7A' }"></i>
+              </ng-container>
+            </span>
+            <span class="text-base">{{ avis.date }}</span>
+            <div class="action-wrapper">
+              <span>Prestation lié à cet avis</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-base w-full py-3">{{ avis.commentaire }}</p>
+      </div>
+    </div>
   </div>
 </div>

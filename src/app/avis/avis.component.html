@@ -1,26 +1,15 @@
-<!-- avis.component.html -->
-<div class="bg-gray-50 p-4 rounded-lg shadow">
-  <!-- Tabs -->
-  <div class="flex gap-3 mb-4">
-    <button 
-      class="px-4 py-2 rounded-md font-medium"
-      [class.bg-orange-500]="activeTab==='gestion'"
-      [class.text-white]="activeTab==='gestion'"
-      [class.bg-gray-100]="activeTab!=='gestion'"
-      (click)="activeTab='gestion'">
-      Gestion des avis
-    </button>
-    <button 
-      class="px-4 py-2 rounded-md font-medium"
-      [class.bg-orange-500]="activeTab==='contestes'"
-      [class.text-white]="activeTab==='contestes'"
-      [class.bg-gray-100]="activeTab!=='contestes'"
-      (click)="activeTab='contestes'">
-      Avis contestés
-    </button>
+<!-- Top buttons strip -->
+<div class="tab-container">
+  <div class="tab-buttons">
+    <p-button (click)="activeTab='gestion'" label="Gestion des avis" class="tab-button tiny" size="small"
+      [severity]="activeTab==='gestion' ? 'primary' : 'secondary'"></p-button>
+    <p-button (click)="activeTab='contestes'" label="Avis contestés" class="tab-button tiny" size="small"
+      [severity]="activeTab==='contestes' ? 'primary' : 'secondary'"></p-button>
   </div>
+</div>
 
-  <!-- Display active tab -->
+<!-- Content area -->
+<div class="avis-body">
   <app-gestion-avis *ngIf="activeTab==='gestion'"></app-gestion-avis>
   <app-avis-contestes *ngIf="activeTab==='contestes'"></app-avis-contestes>
 </div>
