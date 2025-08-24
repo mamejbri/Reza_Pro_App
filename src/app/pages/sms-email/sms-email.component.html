@@ -268,7 +268,11 @@
 <p-dialog [(visible)]="previewSmsVisible" [modal]="true" header="Aperçu SMS" [style]="{width:'26rem'}"
   [draggable]="false" [resizable]="false">
   <div class="sms-preview">
+    <img src="/assets/images/mockup.png" alt="Mockup phone" />
     <div class="phone">
+      <div class="today-date">
+        <span>Today</span> {{ currentTime | date:'shortTime' }}
+      </div>
       <div class="bubble">{{ smsMessage || 'Votre SMS apparaîtra ici…' }}</div>
     </div>
   </div>

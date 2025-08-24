@@ -57,6 +57,8 @@ export class SmsEmailComponent {
   smsScheduleAt: Date | null = null;
   smsTestNumber = '';
 
+  currentTime: Date = new Date();
+
   get smsChars(): number { return this.smsMessage?.length || 0; }
   get smsSegments(): number {
     // Simple GSM-7 assumption: 160 chars per segment
@@ -94,6 +96,7 @@ export class SmsEmailComponent {
   emailTestAddress = '';
 
   previewEmailVisible = false;
+  
   openEmailPreview() { this.previewEmailVisible = true; }
 
   sendEmailTest() {
