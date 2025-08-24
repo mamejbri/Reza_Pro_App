@@ -1,6 +1,19 @@
 <div class="header-wrapper">
     <img src="/assets/images/logo.png" alt="REZA Logo" class="logo" />
     <div class="button-wrapper">
+        <div class="time-wrapper" *ngIf="!hideTimeWrapper">
+            <div class="icon-wrapper">
+                <i class="pi pi-clock"></i>
+            </div>
+            <div class="text-wrapper">
+                <div class="date-line">
+                    {{ currentDateTime | date: 'EEEE dd MMMM yyyy' }}
+                </div>
+                <div class="time-line">
+                    {{ currentDateTime | date: 'HH:mm:ss' }}
+                </div>
+            </div>
+        </div>
         <p-button *ngIf="isMobile" icon="pi pi-bars" [rounded]="true" [text]="true" [raised]="true" severity="primary"
             size="large" (click)="toggleDrawer()" />
         <p-button icon="pi pi-bell" [rounded]="true" [text]="true" [raised]="true" severity="primary" size="large" />

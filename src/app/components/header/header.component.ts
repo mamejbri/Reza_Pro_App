@@ -1,5 +1,6 @@
 import { Component, HostListener, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { DrawerModule } from 'primeng/drawer';
 import { SidebarComponent } from "../sidebar/sidebar.component";
@@ -13,14 +14,16 @@ import { SidebarComponent } from "../sidebar/sidebar.component";
 export class HeaderComponent {
   visibleDrawer = false;
   isMobile = false;
+  currentDateTime = new Date();
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) { }
+  constructor(@Inject(PLATFORM_ID) private platformId: Object, private router: Router) { }
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.checkIfMobile();
       window.addEventListener('resize', this.checkIfMobile.bind(this));
     }
+    setInterval(() => (this.currentDateTime = new Date()), 1000);
   }
 
   @HostListener('window:resize')
@@ -30,5 +33,9 @@ export class HeaderComponent {
 
   toggleDrawer() {
     this.visibleDrawer = !this.visibleDrawer;
+  }
+
+  get hideTimeWrapper(): boolean {
+    return this.router.url === '/dashboard';
   }
 }
