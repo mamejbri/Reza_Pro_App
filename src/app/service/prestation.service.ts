@@ -2,16 +2,17 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Prestation } from '../model/prestation.model';
 import { Option } from '../model/option.model';
 import { Page } from './prestation-categorie.service';
+
 export interface PrestationMin {
   id?: number;
   nom?: string;
   durationMinutes?: number | null;
 }
+
 export interface PrestationRequest {
-  id:number;
+  id: number;
   nom: string;
   description?: string;
   visible: boolean;
@@ -53,17 +54,31 @@ export class PrestationService {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
-  getByCategorie(categorieId: number): Observable<Prestation[]> {
-    return this.http.get<Prestation[]>(`${this.baseUrl}/categorie/${categorieId}`);
+
+  /** Retourne toutes les prestations (actives + archivées) d’une catégorie */
+  getByCategorie(categorieId: number): Observable<PrestationRequest[]> {
+    return this.http.get<PrestationRequest[]>(`${this.baseUrl}/categorie/${categorieId}`);
   }
-   listMine(page = 0, size = 50, sort: string | null = 'nom,asc'): Observable<Page<PrestationMin>> {
+
+  listMine(page = 0, size = 50, sort: string | null = 'nom,asc'): Observable<Page<PrestationMin>> {
     let params = new HttpParams().set('page', page).set('size', size);
     if (sort) params = params.set('sort', sort);
     return this.http.get<Page<PrestationMin>>(`${this.baseUrl}/mine`, { params });
   }
+
   options(q?: string, limit = 20): Observable<Option[]> {
     let params = new HttpParams().set('limit', limit);
     if (q && q.trim()) params = params.set('q', q.trim());
     return this.http.get<Option[]>(`${this.baseUrl}/options`, { params });
+  }
+
+  /** Archive (hidden = true) */
+  archive(id: number): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/archive`, {});
+  }
+
+  /** Restore (hidden = false) */
+  restore(id: number): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/restore`, {});
   }
 }

@@ -19,7 +19,10 @@ import { CollaborateurService } from '../../service/collaborateur.service';
 import { RessourceService } from '../../service/ressource.service';
 import { PrestationRequest, PrestationService } from '../../service/prestation.service';
 
-type CatWithPrestations = PrestationCategorieDTO & { prestations?: PrestationRequest[] };
+type CatWithPrestations = PrestationCategorieDTO & {
+  prestations?: PrestationRequest[];
+  archivedPrestations?: PrestationRequest[];
+};
 
 @Component({
   selector: 'app-config-agenda',
@@ -42,7 +45,7 @@ type CatWithPrestations = PrestationCategorieDTO & { prestations?: PrestationReq
     RessourceService,
     PrestationService
   ],
-  templateUrl:'./config-agenda.component.html',
+  templateUrl: './config-agenda.component.html',
   styleUrl: './config-agenda.component.scss'
 })
 export class ConfigAgendaComponent implements OnInit {
@@ -57,8 +60,11 @@ export class ConfigAgendaComponent implements OnInit {
   private editingCategoryId: number | null = null;
 
   /** =================== Prestations =================== */
-  @Input()  prestationDialogVisible = false;
-  @Input()  newEntry = true;
+  @Input() prestationDialogVisible = false;
+  @Input() newEntry = true;
+
+  // mode: actifs ou historiques
+  showArchived = false;
 
   // for edit
   private editingPrestationId: number | null = null;
@@ -93,7 +99,7 @@ export class ConfigAgendaComponent implements OnInit {
   constructor(
     private confirmationService: ConfirmationService,
     private pcService: PrestationCategorieService,
-    private collaborateurService : CollaborateurService,
+    private collaborateurService: CollaborateurService,
     private ressourceService: RessourceService,
     private prestationService: PrestationService
   ) {}
@@ -102,42 +108,56 @@ export class ConfigAgendaComponent implements OnInit {
     this.loadCategories();
   }
 
+  /** =================== Toggle actif / historique =================== */
+
+  toggleArchived() {
+    this.showArchived = !this.showArchived;
+  }
+
   /** =================== Categories =================== */
-loadCategories() {
-  this.loading = true;
-  this.errorMsg = '';
 
-  this.pcService.listMine(0, 50, 'id,desc').subscribe({
-    next: (page) => {
-      // only MY categories come from /me
-      this.categories = page.content.map(c => ({ ...c, prestations: [] }));
-      this.loading = false;
+  loadCategories() {
+    this.loading = true;
+    this.errorMsg = '';
 
-      // hydrate prestations per category
-      this.categories.forEach(c => this.loadPrestationsForCategory(c.id));
-    },
-    error: (err) => {
-      this.errorMsg = 'Impossible de charger vos catégories.';
-      console.error('Load my categories error', err);
-      this.loading = false;
-    }
-  });
-}
+    this.pcService.listMine(0, 50, 'id,desc').subscribe({
+      next: (page) => {
+        // only MY categories come from /me
+        this.categories = page.content.map(c => ({ ...c, prestations: [], archivedPrestations: [] }));
+        this.loading = false;
 
-loadPrestationsForCategory(categorieId: number) {
-  this.prestationService.getByCategorie(categorieId).subscribe({
-    next: (list) => {
-      const cat = this.categories.find(c => c.id === categorieId);
-      if (cat) cat.prestations = list ?? [];
-    },
-    error: err => console.error('Load prestations failed for category', categorieId, err)
-  });
-}
+        // hydrate prestations per category
+        this.categories.forEach(c => this.loadPrestationsForCategory(c.id));
+      },
+      error: (err) => {
+        this.errorMsg = 'Impossible de charger vos catégories.';
+        console.error('Load my categories error', err);
+        this.loading = false;
+      }
+    });
+  }
 
-  onDelete() {
+  loadPrestationsForCategory(categorieId: number) {
+    this.prestationService.getByCategorie(categorieId).subscribe({
+      next: (list) => {
+        const cat = this.categories.find(c => c.id === categorieId);
+        if (cat) {
+          const all = list ?? [];
+          cat.prestations = all.filter(p => !p.hidden);        // actifs
+          cat.archivedPrestations = all.filter(p => p.hidden); // archivés
+        }
+      },
+      error: err => console.error('Load prestations failed for category', categorieId, err)
+    });
+  }
+
+  onDelete(id: number) {
     this.confirmationService.confirm({
       accept: () => {
-        console.log('delete category TODO');
+        this.pcService.delete(id).subscribe({
+          next: () => this.loadCategories(),
+          error: (err) => console.error('[delete] failed', err)
+        });
       }
     });
   }
@@ -332,22 +352,22 @@ loadPrestationsForCategory(categorieId: number) {
     }
 
     return {
-  nom: this.p_nom?.trim(),
-  description: this.p_description?.trim(),
-  visible,
-  validated,
-  hidden,
-  showAsUnavailable,
-  prixFixe,
-  prixMin,
-  prixMax,
-  durationMinutes: this.durationMinutes,
-  preparationTimeMinutes: this.preparationTimeMinutes,
-  categorieId: this.selectedCategorieId,
-  collaborateursIds: this.selectedCollaborators,
-  ressourcesIds: this.selectedResources,
-  id: 0,
-};
+      id: this.editingPrestationId ?? 0,
+      nom: this.p_nom?.trim(),
+      description: this.p_description?.trim(),
+      visible,
+      validated,
+      hidden,
+      showAsUnavailable,
+      prixFixe,
+      prixMin,
+      prixMax,
+      durationMinutes: this.durationMinutes,
+      preparationTimeMinutes: this.preparationTimeMinutes,
+      categorieId: this.selectedCategorieId,
+      collaborateursIds: this.selectedCollaborators,
+      ressourcesIds: this.selectedResources,
+    };
   }
 
   /** CREATE or UPDATE */
@@ -401,24 +421,46 @@ loadPrestationsForCategory(categorieId: number) {
     }
   }
 
-  /** DUPLICATE 
-  duplicatePrestation(p: PrestationRequest) {
-    if (!p?.id) return;
-    const catId = p.categorieId ?? undefined;
-    this.prestationService.duplicate(p.id).subscribe({
-      next: () => {
-        if (catId) this.loadPrestationsForCategory(catId);
-      },
-      error: (err) => {
-        console.error('Duplication échouée', err);
-        this.errorMsg = 'Duplication de la prestation échouée.';
+  /** ARCHIVE (remplace SUPPRIMER dans la vue active) */
+  archivePrestation(id: number, categorieId?: number) {
+    this.confirmationService.confirm({
+      message: 'Archiver cette prestation ? Elle sera déplacée dans l’historique.',
+      accept: () => {
+        this.prestationService.archive(id).subscribe({
+          next: () => {
+            if (categorieId) this.loadPrestationsForCategory(categorieId);
+          },
+          error: (err) => {
+            console.error('Archivage échoué', err);
+            this.errorMsg = 'Archivage de la prestation échouée.';
+          }
+        });
       }
     });
-  }*/
+  }
 
-  /** DELETE */
+  /** RESTORE (depuis l’historique) */
+  restorePrestation(id: number, categorieId?: number) {
+    this.confirmationService.confirm({
+      message: 'Restaurer cette prestation ? Elle réapparaîtra dans la liste active.',
+      accept: () => {
+        this.prestationService.restore(id).subscribe({
+          next: () => {
+            if (categorieId) this.loadPrestationsForCategory(categorieId);
+          },
+          error: (err) => {
+            console.error('Restauration échouée', err);
+            this.errorMsg = 'Restauration de la prestation échouée.';
+          }
+        });
+      }
+    });
+  }
+
+  /** DELETE DEFINITIF (utilisé depuis l’historique) */
   deletePrestation(id: number, categorieId?: number) {
     this.confirmationService.confirm({
+      message: 'Supprimer définitivement cette prestation ? Cette action est irréversible.',
       accept: () => {
         this.prestationService.delete(id).subscribe({
           next: () => {
@@ -438,7 +480,6 @@ loadPrestationsForCategory(categorieId: number) {
     if (!min && min !== 0) return '';
     const h = Math.floor(min / 60);
     const m = min % 60;
-    // 1h20
     return h > 0 ? `${h}h${m ?? 0}` : `${m ?? 0}min`;
   }
 

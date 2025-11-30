@@ -35,3 +35,40 @@
     }
 
 }
+/* Pretty PrimeNG MultiSelect */
+::ng-deep .multiselect-pretty {
+  width: 20rem;
+  border-radius: 12px !important;
+  border: 1px solid #e0e0e0;
+  transition: all 0.2s ease-in-out;
+  font-size: 0.95rem;
+
+  .p-multiselect-label {
+    padding: 0.6rem 0.8rem;
+    color: #555;
+  }
+
+  &:hover {
+    border-color: #1976d2;
+    box-shadow: 0 0 6px rgba(25, 118, 210, 0.25);
+  }
+}
+
+::ng-deep .p-multiselect-panel {
+  border-radius: 10px !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+::ng-deep .p-multiselect-item {
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+
+  &.p-highlight {
+    background-color: #1976d2 !important;
+    color: #fff !important;
+  }
+}
+
+/* Utility widths if you use them */
+.w-22rem { width: 22rem; }
+.ml-3 { margin-left: .75rem; }

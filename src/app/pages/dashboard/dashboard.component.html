@@ -10,19 +10,14 @@
     </div>
 
     <div class="time-wrapper">
-      <div class="icon-wrapper">
-        <i class="pi pi-clock"></i>
-      </div>
+      <div class="icon-wrapper"><i class="pi pi-clock"></i></div>
       <div class="text-wrapper">
-        <div class="date-line">
-          {{ currentDateTime | date: 'EEEE dd MMMM yyyy' }}
-        </div>
-        <div class="time-line">
-          {{ currentDateTime | date: 'HH:mm:ss' }}
-        </div>
+        <div class="date-line">{{ currentDateTime | date: 'EEEE dd MMMM yyyy' }}</div>
+        <div class="time-line">{{ currentDateTime | date: 'HH:mm:ss' }}</div>
       </div>
     </div>
   </div>
+
   <div><span>Qu'est qu'on a aujourd’hui ? </span></div>
 
   <!-- Cards -->
@@ -33,18 +28,31 @@
       <span class="text-3xl font-semibold">{{ waitingCount }}</span>
     </div>
 
-    <!-- 2) Votre prochaine REZA -->
+    <!-- 2) Votre prochaine REZA (list at same time) -->
     <div class="card">
       <span class="text-lg font-semibold">Votre prochaine REZA</span>
 
       <ng-container *ngIf="hasNext; else noNextTpl">
-        <span class="text-3xl font-semibold">
-          {{ nextTime }}
-        </span>
-        <small class="muted">
-          {{ nextPrestation }}
-          <span *ngIf="nextClient"> • {{ nextClient }}</span>
-        </small>
+        <!-- headline time for the next slot -->
+        <span class="text-3xl font-semibold">{{ nextTime }}</span>
+
+        <!-- compact list of all reservations in that slot -->
+        <div class="mt-2 flex flex-col gap-2">
+          <div class="slot-item" *ngFor="let r of nextBlock | slice:0:4">
+            <div class="slot-title">
+              {{ r.prestationNom || '—' }}
+              <span *ngIf="r.clientPrenom || r.clientNom"> • {{ (r.clientPrenom || '') + ' ' + (r.clientNom || '') }}</span>
+            </div>
+            <div class="slot-meta">
+              {{ (r.heureFin || '') ? (r.heureDebut?.slice(0,5) + '–' + r.heureFin?.slice(0,5)) : (r.heureDebut?.slice(0,5) || '') }}
+            </div>
+          </div>
+
+          <!-- "+X autres" if many -->
+          <div class="more-chip" *ngIf="nextBlock.length > 4">
+            +{{ nextBlock.length - 4 }} autres
+          </div>
+        </div>
       </ng-container>
 
       <ng-template #noNextTpl>
@@ -56,9 +64,7 @@
     <!-- 3) Prochaine prestation -->
     <div *ngIf="!this.isRestaurant" class="card">
       <span class="text-lg font-semibold">Prochaine prestation</span>
-      <span class="text-3xl font-semibold">
-        {{ nextPrestation }}
-      </span>
+      <span class="text-3xl font-semibold">{{ nextPrestation }}</span>
     </div>
 
     <!-- 4) Nombre de REZA Aujourd’hui -->

@@ -38,7 +38,6 @@ export interface UpdateCollaborateurRequest {
 @Injectable({ providedIn: 'root' })
 export class CollaborateurService {
   private readonly baseUrl = `${environment.apiUrl}/collaborateurs`;
-
   constructor(private http: HttpClient) {}
 
   list(page = 0, size = 50, sort = 'id,desc'): Observable<Page<CollaborateurDTO>> {
@@ -57,9 +56,18 @@ export class CollaborateurService {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
-  options(q?: string, limit = 100): Observable<Option[]> {
-    let params = new HttpParams().set('limit', limit);
+
+  /** OLD endpoint for Agenda: /collaborateurs/options (no prestation filter) */
+  optionsAgenda(q?: string, limit = 100): Observable<Option[]> {
+    let params = new HttpParams().set('limit', String(limit));
     if (q && q.trim()) params = params.set('q', q.trim());
     return this.http.get<Option[]>(`${this.baseUrl}/options`, { params });
+  }
+
+  /** NEW endpoint for Add Réza: /collaborateurs/options/by-prestation?prestationId= */
+  optionsByPrestation(prestationId: number, q?: string, limit = 100): Observable<Option[]> {
+    let params = new HttpParams().set('prestationId', String(prestationId)).set('limit', String(limit));
+    if (q && q.trim()) params = params.set('q', q.trim());
+    return this.http.get<Option[]>(`${this.baseUrl}/options/by-prestation`, { params });
   }
 }

@@ -1,10 +1,27 @@
 <div class="config-wrapper">
   <!-- Intro card -->
-  <div class="card">
-    <h3 class="text-xl font-medium">Gestion des catégories et des prestations</h3>
-    <p-button label="Ajouter une catégorie de prestations" severity="primary" size="small" class="tiny"
-      (onClick)="showCategoryDialog('new')">
-    </p-button>
+  <div class="card flex justify-between items-center">
+    <div>
+      <h3 class="text-xl font-medium">Gestion des catégories et des prestations</h3>
+    </div>
+
+    <div class="flex gap-3">
+      <p-button
+        label="Ajouter une catégorie de prestations"
+        severity="primary"
+        size="small"
+        class="tiny"
+        (onClick)="showCategoryDialog('new')">
+      </p-button>
+
+      <p-button
+        [label]="showArchived ? 'Voir les prestations actives' : 'Voir l’historique des prestations'"
+        severity="secondary"
+        size="small"
+        class="tiny"
+        (onClick)="toggleArchived()">
+      </p-button>
+    </div>
   </div>
 
   <!-- Loading / error / empty states -->
@@ -14,46 +31,87 @@
     Aucune catégorie pour le moment.
   </div>
 
-  <!-- Categories list (with prestations) -->
-  <div class="card" *ngFor="let category of categories">
-    <div class="w-full">
+  <!-- ============= VUE PRESTATIONS ACTIVES ============= -->
+  <ng-container *ngIf="!showArchived">
+    <div class="card" *ngFor="let category of categories">
+      <div class="w-full">
 
-      <!-- Title + actions (all as spans on the SAME row) -->
-      <div class="flex justify-between items-center">
-        <h4 class="text-xl font-medium m-0">{{ category.nom }}</h4>
+        <!-- Title + actions (all as spans on the SAME row) -->
+        <div class="flex justify-between items-center">
+          <h4 class="text-xl font-medium m-0">{{ category.nom }}</h4>
 
-        <div class="action-wrapper flex gap-4 text-sm underline cursor-pointer">
-          <span (click)="selectedCategorieId = category.id; showPrestationDialog('new')">Ajouter une prestation</span>
-          <span (click)="showCategoryDialog('edit', category)">Modifier la catégorie</span>
-          <span (click)="onDelete()">Supprimer la catégorie</span>
-        </div>
-      </div>
-
-      <!-- Prestations list -->
-      <div class="gap-3 mt-4">
-        <div *ngFor="let p of category.prestations"
-          class="bg-white rounded-lg shadow-sm p-4 flex justify-between items-center">
-
-          <div class="text-lg">
-            <span class="font-medium">{{ p.nom }}</span>
-            <span class="ml-2 text-gray-600">
-              {{ formatDuration(p.durationMinutes) }} · {{ formatPrice(p) }} Dhs
-            </span>
-          </div>
-
-          <div class="flex gap-3 text-sm underline cursor-pointer">
-            <span>Dupliquer</span>
-            <span (click)="editPrestation(p)">Modifier</span>
-            <span class="text-red-500" (click)="deletePrestation(p.id, category.id)">Supprimer</span>
+          <div class="action-wrapper flex gap-4 text-sm underline cursor-pointer">
+            <span (click)="selectedCategorieId = category.id; showPrestationDialog('new')">Ajouter une prestation</span>
+            <span (click)="showCategoryDialog('edit', category)">Modifier la catégorie</span>
+            <span (click)="onDelete(selectedCategorieId = category.id)">Supprimer la catégorie</span>
           </div>
         </div>
 
-        <div *ngIf="!(category.prestations?.length)" class="text-sm opacity-70">
-          Aucune prestation pour cette catégorie.
+        <!-- Prestations ACTIVES -->
+        <div class="gap-3 mt-4">
+          <div *ngFor="let p of category.prestations"
+               class="bg-white rounded-lg shadow-sm p-4 flex justify-between items-center">
+
+            <div class="text-lg">
+              <span class="font-medium">{{ p.nom }}</span>
+              <span class="ml-2 text-gray-600">
+                {{ formatDuration(p.durationMinutes) }} · {{ formatPrice(p) }} Dhs
+              </span>
+            </div>
+
+            <div class="flex gap-3 text-sm underline cursor-pointer">
+              <!-- Dupliquer (non géré pour le moment) -->
+              <span>Dupliquer</span>
+              <span (click)="editPrestation(p)">Modifier</span>
+              <!-- 🔴 ARCHIVER au lieu de supprimer -->
+              <span class="text-orange-500" (click)="archivePrestation(p.id, category.id)">Archiver</span>
+            </div>
+          </div>
+
+          <div *ngIf="!(category.prestations?.length)" class="text-sm opacity-70">
+            Aucune prestation active pour cette catégorie.
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </ng-container>
+
+  <!-- ============= VUE HISTORIQUE (PRESTATIONS ARCHIVÉES) ============= -->
+  <ng-container *ngIf="showArchived">
+    <div class="card" *ngFor="let category of categories">
+      <div class="w-full">
+
+        <div class="flex justify-between items-center">
+          <h4 class="text-xl font-medium m-0">
+            {{ category.nom }} — <span class="text-sm font-normal text-gray-600">Historique</span>
+          </h4>
+        </div>
+
+        <!-- Prestations ARCHIVÉES -->
+        <div class="gap-3 mt-4">
+          <div *ngFor="let p of category.archivedPrestations"
+               class="bg-white rounded-lg shadow-sm p-4 flex justify-between items-center">
+
+            <div class="text-lg">
+              <span class="font-medium line-through text-gray-500">{{ p.nom }}</span>
+              <span class="ml-2 text-gray-400">
+                {{ formatDuration(p.durationMinutes) }} · {{ formatPrice(p) }} Dhs
+              </span>
+            </div>
+
+            <div class="flex gap-3 text-sm underline cursor-pointer">
+              <span class="text-green-600" (click)="restorePrestation(p.id, category.id)">Restaurer</span>
+              <span class="text-red-500" (click)="deletePrestation(p.id, category.id)">Supprimer</span>
+            </div>
+          </div>
+
+          <div *ngIf="!(category.archivedPrestations?.length)" class="text-sm opacity-70">
+            Aucune prestation archivée pour cette catégorie.
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
 </div>
 
 <!-- Delete confirm dialog (shared) -->
@@ -178,7 +236,10 @@
             <label class="text-base font-medium">Collaborateurs</label>
             <div class="flex flex-col gap-2">
               <div *ngFor="let collaborator of collaborators" class="flex items-center gap-2">
-                <p-checkbox [inputId]="'collab-' + collaborator.id" name="collaborateurs" [value]="collaborator.id"
+                <p-checkbox
+                  [inputId]="'collab-' + collaborator.id"
+                  name="collaborateurs"
+                  [value]="collaborator.id"
                   [(ngModel)]="selectedCollaborators">
                 </p-checkbox>
                 <label [for]="'collab-' + collaborator.id">{{ collaborator.name }}</label>
@@ -190,7 +251,10 @@
             <label class="text-base font-medium">Ressources</label>
             <div class="flex flex-col gap-2">
               <div *ngFor="let resource of resources" class="flex items-center gap-2">
-                <p-checkbox [inputId]="'res-' + resource.id" name="ressources" [value]="resource.id"
+                <p-checkbox
+                  [inputId]="'res-' + resource.id"
+                  name="ressources"
+                  [value]="resource.id"
                   [(ngModel)]="selectedResources">
                 </p-checkbox>
                 <label [for]="'res-' + resource.id">{{ resource.name }}</label>

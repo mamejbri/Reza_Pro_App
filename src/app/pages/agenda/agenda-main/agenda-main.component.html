@@ -18,7 +18,7 @@
     }}
   </button>
 
-  <!-- Only meaningful in week mode with multiple collaborators -->
+  <!-- Week mode: single select (unchanged) -->
   <select
     *ngIf="viewMode === 'week' && collaborators.length > 1"
     [(ngModel)]="selectedCollaboratorIndex"
@@ -28,14 +28,37 @@
       {{ c.name }}
     </option>
   </select>
+
+  <!-- Day mode: MultiSelect bound to DAY ids + triggers refetch -->
+  <p-multiSelect
+    *ngIf="viewMode === 'day' && collaborators.length > 1"
+    [options]="collaborators"
+    optionLabel="name"
+    optionValue="id"
+    [(ngModel)]="selectedCollaboratorIdsDay"
+    (onChange)="onDayCollaboratorsChange($event.value)"
+    [selectionLimit]="4"
+    [filter]="true"
+    [filterBy]="'name'"
+    [showClear]="true"
+    [showToggleAll]="false"
+    [display]="selectedCollaboratorIdsDay?.length ? 'chip' : 'comma'"
+    [panelStyle]="{ 'max-height': '280px' }"
+    panelStyleClass="multiselect-pretty-panel"
+    placeholder="Sélectionnez jusqu’à 4 collaborateurs"
+    styleClass="multiselect-pretty ml-3 w-22rem">
+  </p-multiSelect>
 </div>
 
+<!-- DAY VIEW: pass the array of ids -->
 <app-agenda-day-view
   *ngIf="viewMode === 'day'"
   [collaborators]="collaborators"
+  [selectedIds]="selectedCollaboratorIdsDay"
   [selectedDate]="selectedDate">
 </app-agenda-day-view>
 
+<!-- WEEK VIEW -->
 <app-agenda-week-view
   *ngIf="viewMode === 'week'"
   [collaborator]="collaborators[selectedCollaboratorIndex]"

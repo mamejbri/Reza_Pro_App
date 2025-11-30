@@ -1,5 +1,8 @@
+import { BusinessType } from "./etablissement.model";
+
 // reservation.model.ts
 export type StatutReservation = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'NO_SHOW' | string;
+export type ReservationSource = 'EN_LIGNE' | 'DIRECT' | string;
 
 export interface ClientLite {
   id: number;
@@ -26,6 +29,9 @@ export interface ReservationRequest {
   heureFin?: string | null;
   statut: StatutReservation;
   partySize?:number | null;
+  collaborateurId: number | null;        // <-- allow null
+  source:ReservationSource
+
 }
 
 /** Response for detail/create/update */
@@ -66,8 +72,10 @@ export interface ReservationListItem {
   prestationNom: string | null;                // allow null for Restaurant rows
   prestationDurationMinutes?: number;
 
+  businessType:BusinessType;
   // For Restaurant
   partySize?: number;                          // <— add this
+  collaborateurId :number | null;
 }
 
 /** Unified page shape (size optional to be lenient with backend) */

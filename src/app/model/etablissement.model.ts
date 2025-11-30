@@ -30,23 +30,17 @@ export interface Etablissement {
 
 // Enums matching backend
 export type StatutJuridique =
-  | 'SARL'
-  | 'SARL_AU'
-  | 'SA'
-  | 'SNC'
-  | 'AUTRE'; // Add all backend values
+  | 'SOCIETE'
+  | 'AUTO_ENTREPRENEUR'
 
 export type Lieu =
-  | 'CASABLANCA'
-  | 'RABAT'
-  | 'MARRAKECH'
-  | 'AUTRE'; // Add all backend values
+  | 'ETABLISSEMENT'
+  | 'DOMICILE'
 
 export type BusinessType =
   | 'RESTAURANT'
-  | 'SALON_BEAUTE'
-  | 'ACTIVITE_LOISIR'
-  | 'AUTRE'; // Add all backend values
+  | 'SPA'
+  | 'ACTIVITY'
 
 export type TimeUnit =
   | 'MINUTES'

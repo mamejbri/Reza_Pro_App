@@ -25,6 +25,7 @@ export class PendingRezaComponent implements OnInit {
   loading = false;
   items: PendingItem[] = [];
   workingId: number | null = null; // disable buttons while calling
+  isRestaurant: boolean = false;
 
   constructor(private reservationService: ReservationService) {}
 
@@ -48,7 +49,11 @@ export class PendingRezaComponent implements OnInit {
             (r as any).prestationDurationMinutes ??
             this.diffMinutes(r.heureDebut ?? undefined, r.heureFin ?? undefined);
           const prestation = (r as any).prestationNom ?? null;
-
+          const raw =
+          (page as any)?.businessType ??
+          (page as any)?.business_type ??
+          (page as any)?.type ?? '';
+        this.isRestaurant = String(raw).toUpperCase() === 'RESTAURANT';
           return { id, client, collaborateur, date, time, durationMin, prestation };
         });
       },

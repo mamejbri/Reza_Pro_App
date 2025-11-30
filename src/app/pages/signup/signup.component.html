@@ -1,8 +1,20 @@
-<div class="signup-container min-h-screen flex">
-  <!-- Left / image + back -->
-  <div class="image-side flex items-start p-4">
-    <p-button icon="pi pi-chevron-left" [rounded]="true" severity="primary" (onClick)="back()"></p-button>
+<div class="signup-container min-h-screen flex relative">
+  <!-- Loading overlay -->
+  <div *ngIf="loading" class="absolute inset-0 z-50 bg-white/70 backdrop-blur-sm flex items-center justify-center">
+    <div class="flex items-center gap-3">
+      <i class="pi pi-spin pi-spinner text-2xl"></i>
+      <span class="text-lg">Ouverture du paiement…</span>
+    </div>
   </div>
+
+  <!-- Left / image + back -->
+    <p-button
+      icon="pi pi-chevron-left"
+      [rounded]="true"
+      severity="primary"
+      (onClick)="back()"
+      [disabled]="loading">
+    </p-button>
 
   <!-- Right / form -->
   <div class="form-side flex-1 flex flex-col items-center" *ngIf="!submitted; else confirmationTemplate">
@@ -10,7 +22,7 @@
 
     <!-- Stepper -->
     <div class="w-full max-w-3xl px-4 mb-4">
-      <div class="flex items-center justify-between text-sm">
+      <div class="flex items-center justify-between text-sm select-none">
         <div class="flex items-center gap-2">
           <div class="w-7 h-7 rounded-full flex items-center justify-center"
                [class.bg-blue-600]="currentStep>=1" [class.bg-gray-300]="currentStep<1" [class.text-white]="currentStep>=1">1</div>
@@ -50,23 +62,30 @@
 
           <div class="space-y-4">
             <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
-              <label class="text-lg text-right">Nom de l'établissement *</label>
-              <input type="text" pInputText [(ngModel)]="nom" />
+              <label class="text-lg text-right" for="nomEtab">Nom de l'établissement *</label>
+              <input id="nomEtab" type="text" pInputText [(ngModel)]="nom"
+                     [readonly]="loading" autocomplete="organization" placeholder="Ex. Café Atlas" />
             </div>
 
             <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
-              <label class="text-lg text-right">E-mail *</label>
-              <input type="email" pInputText [(ngModel)]="email" />
+              <label class="text-lg text-right" for="email">E-mail *</label>
+              <input id="email" type="email" pInputText [(ngModel)]="email"
+                     [readonly]="loading" autocomplete="email" placeholder="exemple@domaine.com" />
             </div>
 
             <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
-              <label class="text-lg text-right">Mot de passe *</label>
-              <input type="password" pInputText [(ngModel)]="password" />
+              <label class="text-lg text-right" for="pwd">Mot de passe *</label>
+              <input id="pwd" type="password" pInputText [(ngModel)]="password"
+                     [readonly]="loading" autocomplete="new-password" placeholder="••••••••" />
             </div>
           </div>
 
+          <div class="mt-1 text-xs text-red-600" *ngIf="!nom?.trim() || !email?.trim() || !password?.trim()">
+            Tous les champs marqués * sont obligatoires.
+          </div>
+
           <div class="mt-8 flex justify-end gap-2">
-            <p-button label="Suivant" severity="primary" (onClick)="goNext()"></p-button>
+            <p-button label="Suivant" severity="primary" (onClick)="goNext()" [disabled]="loading"></p-button>
           </div>
         </ng-container>
 
@@ -76,53 +95,55 @@
 
           <div class="space-y-5">
             <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
-              <label class="text-lg text-right">Prénom du gérant *</label>
-              <input type="text" pInputText [(ngModel)]="prenomResponsable" />
+              <label class="text-lg text-right" for="prenom">Prénom du gérant *</label>
+              <input id="prenom" type="text" pInputText [(ngModel)]="prenomResponsable"
+                     [readonly]="loading" autocomplete="given-name" />
             </div>
 
             <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
-              <label class="text-lg text-right">Nom du gérant *</label>
-              <input type="text" pInputText [(ngModel)]="nomResponsable" />
+              <label class="text-lg text-right" for="nomGest">Nom du gérant *</label>
+              <input id="nomGest" type="text" pInputText [(ngModel)]="nomResponsable"
+                     [readonly]="loading" autocomplete="family-name" />
             </div>
 
             <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
-              <label class="text-lg text-right">Numéro de téléphone *</label>
-              <input type="text" pInputText [(ngModel)]="phone" />
+              <label class="text-lg text-right" for="tel">Numéro de téléphone *</label>
+              <input id="tel" type="tel" pInputText [(ngModel)]="phone"
+                     [readonly]="loading" inputmode="tel" placeholder="+2126XXXXXXXX"
+                     pattern="^\+212[5-7]\d{8}$" />
             </div>
 
-            <!-- Type d’établissement (stay on one row, but contained) -->
-           <!-- Type d’établissement -->
+            <!-- Type d’établissement -->
             <div class="grid grid-cols-[18rem_1fr] items-start gap-3">
               <label class="text-lg text-right">Type d’établissement *</label>
               <div class="grid grid-cols-3 gap-6 w-full">
                 <label class="flex items-start gap-2">
-                  <p-radioButton name="businessType" value="RESTAURANT" [(ngModel)]="type" inputId="bt1"></p-radioButton>
+                  <p-radioButton name="businessType" value="RESTAURANT" [(ngModel)]="type" inputId="bt1" [disabled]="loading"></p-radioButton>
                   <span class="leading-snug whitespace-normal break-words">Restaurant</span>
                 </label>
 
                 <label class="flex items-start gap-2">
-                  <p-radioButton name="businessType" value="SPA" [(ngModel)]="type" inputId="bt2"></p-radioButton>
+                  <p-radioButton name="businessType" value="SPA" [(ngModel)]="type" inputId="bt2" [disabled]="loading"></p-radioButton>
                   <span class="leading-snug whitespace-normal break-words">Salon de beauté</span>
                 </label>
 
                 <label class="flex items-start gap-2">
-                  <p-radioButton name="businessType" value="ACTIVITY" [(ngModel)]="type" inputId="bt3"></p-radioButton>
+                  <p-radioButton name="businessType" value="ACTIVITY" [(ngModel)]="type" inputId="bt3" [disabled]="loading"></p-radioButton>
                   <span class="leading-snug whitespace-normal break-words">Activité touristique</span>
                 </label>
               </div>
             </div>
-
 
             <!-- Statut juridique -->
             <div class="grid grid-cols-[18rem_1fr] items-start gap-3">
               <label class="text-lg text-right">Statut juridique *</label>
               <div class="flex w-full items-start gap-8 lg:gap-12 flex-wrap lg:flex-nowrap">
                 <label class="flex items-start gap-2 max-w-[320px]">
-                  <p-radioButton name="statutJuridique" value="SOCIETE" [(ngModel)]="statut" inputId="sj1"></p-radioButton>
+                  <p-radioButton name="statutJuridique" value="SOCIETE" [(ngModel)]="statut" inputId="sj1" [disabled]="loading"></p-radioButton>
                   <span class="leading-snug">Société (SARL, SAS, SA…)</span>
                 </label>
                 <label class="flex items-start gap-2 max-w-[320px]">
-                  <p-radioButton name="statutJuridique" value="AUTO_ENTREPRENEUR" [(ngModel)]="statut" inputId="sj2"></p-radioButton>
+                  <p-radioButton name="statutJuridique" value="AUTO_ENTREPRENEUR" [(ngModel)]="statut" inputId="sj2" [disabled]="loading"></p-radioButton>
                   <span class="leading-snug">Auto-entrepreneur</span>
                 </label>
               </div>
@@ -133,20 +154,40 @@
               <label class="text-lg text-right">Vos clients vous trouvent *</label>
               <div class="flex w-full items-start gap-8 lg:gap-12 flex-wrap lg:flex-nowrap">
                 <label class="flex items-start gap-2 max-w-[320px]">
-                  <p-radioButton name="clientLocation" value="ETABLISSEMENT" [(ngModel)]="location" inputId="loc1"></p-radioButton>
+                  <p-radioButton name="clientLocation" value="ETABLISSEMENT" [(ngModel)]="location" inputId="loc1" [disabled]="loading"></p-radioButton>
                   <span class="leading-snug">Établissement physique</span>
                 </label>
                 <label class="flex items-start gap-2 max-w-[320px]">
-                  <p-radioButton name="clientLocation" value="DOMICILE" [(ngModel)]="location" inputId="loc2"></p-radioButton>
+                  <p-radioButton name="clientLocation" value="DOMICILE" [(ngModel)]="location" inputId="loc2" [disabled]="loading"></p-radioButton>
                   <span class="leading-snug">Prestations à domicile</span>
                 </label>
               </div>
             </div>
+
+            <!-- ICE -->
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right" for="ice">ICE (15 chiffres) *</label>
+              <input id="ice" type="text" pInputText [(ngModel)]="ice"
+                     [readonly]="loading" inputmode="numeric" placeholder="Ex. 001234567890123"
+                     pattern="^\d{15}$" />
+            </div>
+
+            <!-- Adresse -->
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3">
+              <label class="text-lg text-right" for="addr">Adresse *</label>
+              <input id="addr" type="text" pInputText [(ngModel)]="address"
+                     [readonly]="loading" autocomplete="street-address" />
+            </div>
+          </div>
+
+          <div class="mt-1 text-xs text-red-600"
+               *ngIf="!(prenomResponsable?.trim() && nomResponsable?.trim() && phone?.trim() && type && statut && location && ice?.trim() && address?.trim())">
+            Merci de compléter tous les champs obligatoires de l’étape 2.
           </div>
 
           <div class="mt-8 flex justify-between gap-2">
-            <p-button label="Retour" severity="secondary" (onClick)="goPrev()"></p-button>
-            <p-button label="Suivant" severity="primary" (onClick)="goNext()"></p-button>
+            <p-button label="Retour" severity="secondary" (onClick)="goPrev()" [disabled]="loading"></p-button>
+            <p-button label="Suivant" severity="primary" (onClick)="goNext()" [disabled]="loading"></p-button>
           </div>
         </ng-container>
 
@@ -176,13 +217,15 @@
                   <li>Acompte & paiement en ligne (frais de transaction)</li>
                 </ul>
                 <div class="text-sm mt-3 space-y-1">
-                  <div>Mensuel : <b>349 Dhs/mois</b></div>
-                  <div>Annuel : <b>295 Dhs/mois</b> (15% d’économie)</div>
+                  <div>Mensuel : <b>{{ getMonthlyPrice('ESSENTIEL') }} Dhs/mois</b></div>
+                  <div>Annuel : <b>{{ getYearlyMonthlyPrice('ESSENTIEL') }} Dhs/mois</b> (15% d’économie)</div>
                 </div>
               </div>
               <div class="mt-auto pt-4">
                 <p-button label="Choisir" (onClick)="choosePlan('ESSENTIEL')"
-                          [severity]="selectedPlan === 'ESSENTIEL' ? 'success' : 'primary'"></p-button>
+                          [severity]="selectedPlan === 'ESSENTIEL' ? 'success' : 'primary'"
+                          [disabled]="loading">
+                </p-button>
               </div>
             </div>
 
@@ -208,20 +251,26 @@
                   <li>Rapports & analytics</li>
                 </ul>
                 <div class="text-sm mt-3 space-y-1">
-                  <div>Mensuel : <b>549 Dhs/mois</b></div>
-                  <div>Annuel : <b>465 Dhs/mois</b> (15% d’économie)</div>
+                  <div>Mensuel : <b>{{ getMonthlyPrice('PRO') }} Dhs/mois</b></div>
+                  <div>Annuel : <b>{{ getYearlyMonthlyPrice('PRO') }} Dhs/mois</b> (15% d’économie)</div>
                 </div>
               </div>
               <div class="mt-auto pt-4">
                 <p-button label="Choisir" (onClick)="choosePlan('PRO')"
-                          [severity]="selectedPlan === 'PRO' ? 'success' : 'primary'"></p-button>
+                          [severity]="selectedPlan === 'PRO' ? 'success' : 'primary'"
+                          [disabled]="loading">
+                </p-button>
               </div>
             </div>
           </div>
 
+          <div class="mt-2 text-xs text-red-600" *ngIf="!selectedPlan">
+            Veuillez choisir une offre pour continuer.
+          </div>
+
           <div class="mt-6 flex justify-between gap-2">
-            <p-button label="Retour" severity="secondary" (onClick)="goPrev()"></p-button>
-            <p-button label="Suivant" severity="primary" [disabled]="!selectedPlan" (onClick)="goNext()"></p-button>
+            <p-button label="Retour" severity="secondary" (onClick)="goPrev()" [disabled]="loading"></p-button>
+            <p-button label="Suivant" severity="primary" [disabled]="!selectedPlan || loading" (onClick)="goNext()"></p-button>
           </div>
         </ng-container>
 
@@ -234,34 +283,50 @@
               <label class="text-lg text-right">Abonnement choisi</label>
               <div class="text-lg"><b>{{ selectedPlan ? ('REZA ' + selectedPlan) : '-' }}</b></div>
             </div>
+            <div class="grid grid-cols-[18rem_1fr] items-center gap-3" *ngIf="selectedPlan && type_paiement">
+              <label class="text-lg text-right">Montant</label>
+              <div class="text-lg">
+                <ng-container *ngIf="type_paiement === 'MENSUEL'">
+                  {{ getTotalPriceMAD(selectedPlan, type_paiement) }} Dhs / mois
+                </ng-container>
+                <ng-container *ngIf="type_paiement === 'ANNUEL'">
+                  {{ getTotalPriceMAD(selectedPlan, type_paiement) }} Dhs / an
+                </ng-container>
+              </div>
+            </div>
           </div>
 
           <div class="grid grid-cols-[18rem_1fr] items-start gap-3 mb-4">
             <label class="text-lg text-right">Facturation</label>
             <div class="flex w-full items-start gap-8 lg:gap-12 flex-wrap lg:flex-nowrap">
               <label class="flex items-start gap-2 max-w-[360px]">
-                <p-radioButton name="billing" value="MENSUEL" [(ngModel)]="type_paiement" inputId="bill1"></p-radioButton>
+                <p-radioButton name="billing" value="MENSUEL" [(ngModel)]="type_paiement" inputId="bill1" [disabled]="loading"></p-radioButton>
                 <span class="text-lg leading-snug">
                   Mensuel
-                  <ng-container *ngIf="selectedPlan === 'ESSENTIEL'"> — 349 Dhs/mois</ng-container>
-                  <ng-container *ngIf="selectedPlan === 'PRO'"> — 549 Dhs/mois</ng-container>
+                  <ng-container *ngIf="selectedPlan === 'ESSENTIEL'"> — {{ getMonthlyPrice('ESSENTIEL') }} Dhs/mois</ng-container>
+                  <ng-container *ngIf="selectedPlan === 'PRO'"> — {{ getMonthlyPrice('PRO') }} Dhs/mois</ng-container>
                 </span>
               </label>
 
               <label class="flex items-start gap-2 max-w-[360px]">
-                <p-radioButton name="billing" value="ANNUEL" [(ngModel)]="type_paiement" inputId="bill2"></p-radioButton>
+                <p-radioButton name="billing" value="ANNUEL" [(ngModel)]="type_paiement" inputId="bill2" [disabled]="loading"></p-radioButton>
                 <span class="text-lg leading-snug">
                   Annuel
-                  <ng-container *ngIf="selectedPlan === 'ESSENTIEL'"> — 295 Dhs/mois (15% d’économie)</ng-container>
-                  <ng-container *ngIf="selectedPlan === 'PRO'"> — 465 Dhs/mois (15% d’économie)</ng-container>
+                  <ng-container *ngIf="selectedPlan === 'ESSENTIEL'"> — {{ getYearlyMonthlyPrice('ESSENTIEL') }} Dhs/mois (15% d’économie)</ng-container>
+                  <ng-container *ngIf="selectedPlan === 'PRO'"> — {{ getYearlyMonthlyPrice('PRO') }} Dhs/mois (15% d’économie)</ng-container>
                 </span>
               </label>
             </div>
           </div>
 
           <div class="mt-8 flex justify-between gap-2">
-            <p-button label="Retour" severity="secondary" (onClick)="goPrev()"></p-button>
-            <p-button label="Confirmer" severity="primary" (onClick)="submit(type)"></p-button>
+            <p-button label="Retour" severity="secondary" (onClick)="goPrev()" [disabled]="loading"></p-button>
+            <p-button
+              [label]="loading ? 'Ouverture du paiement…' : 'Confirmer'"
+              severity="primary"
+              [disabled]="loading"
+              (onClick)="submit()">
+            </p-button>
           </div>
         </ng-container>
 
@@ -269,7 +334,7 @@
     </div>
   </div>
 
-  <!-- Confirmation -->
+  <!-- Confirmation (shown if user navigates back before redirect completes) -->
   <ng-template #confirmationTemplate>
     <div class="form-side confirmation flex-1 flex flex-col items-center justify-center p-8">
       <img src="/assets/images/logo.png" alt="REZA Logo" class="logo mb-6" />

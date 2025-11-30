@@ -1,3 +1,4 @@
+<!-- src/app/avis/gestion-avis/gestion-avis.component.html -->
 <div class="config-wrapper">
   <div class="card">
     <div class="flex flex-col gap-2">
@@ -5,18 +6,21 @@
       <span class="text-base">Note globale qui apparaît sur votre page REZA</span>
     </div>
     <div class="flex flex-row items-center gap-3">
-      <span class="font-bold rating-text">5,0/5</span>
-      <span class="italic">102 Avis</span>
+      <span class="font-bold rating-text">{{ (average || 0) | number:'1.1-1' }}/5</span>
+      <span class="italic">{{ totalCount }} Avis</span>
     </div>
   </div>
 
   <div class="card">
     <div class="flex flex-row gap-2 items-center">
       <h3 class="text-xl font-medium">Avis</h3>
-      <span class="text-base font-light">102</span>
     </div>
 
     <div class="flex flex-col gap-3 w-full">
+      <div *ngIf="!avisList.length" class="p-3 text-color-secondary">
+        Il y'a aucun avis pour le moment
+      </div>
+
       <div class="prestation-wrapper" *ngFor="let avis of avisList">
         <div class="flex gap-2 w-full flex-wrap py-3">
           <div class="text-wrapper flex items-center gap-2 grow">
@@ -27,14 +31,17 @@
                 <i class="pi pi-star-fill" [ngStyle]="{ color: i < avis.note ? '#F3802F' : '#7A7A7A' }"></i>
               </ng-container>
             </span>
-            <span class="text-base">{{ avis.date }}</span>
+            <span class="text-base">{{ avis.date | date:'dd/MM/yyyy HH:mm' }}</span>
             <div class="action-wrapper">
-              <span>Prestation lié à cet avis</span>
+              <!-- 🔹 make this clickable -->
+              <span class="cursor-pointer underline" (click)="openReservation(avis.id)">
+                Reservation liée à cet avis
+              </span>
             </div>
           </div>
           <div class="action-wrapper">
-            <p-button label="Répondre" severity="primary" size="small" class="tiny"></p-button>
-            <p-button label="Contester" severity="primary" variant="outlined" size="small" class="tiny"></p-button>
+            <p-button label="Répondre" severity="primary" size="small" class="tiny" (click)="reply(avis.id)"></p-button>
+            <p-button label="Contester" severity="primary" variant="outlined" size="small" class="tiny" (click)="contest(avis.id)"></p-button>
           </div>
         </div>
         <p class="text-base w-full py-3">{{ avis.commentaire }}</p>
@@ -42,3 +49,33 @@
     </div>
   </div>
 </div>
+
+<!-- 🔹 Dialog -->
+<p-dialog
+  [(visible)]="reservationDialog"
+  [modal]="true"
+  [closable]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '480px' }"
+  header="Détails de la réservation">
+
+  <div *ngIf="reservationLoading" class="p-3 text-color-secondary">Chargement…</div>
+
+  <ng-container *ngIf="!reservationLoading">
+    <ng-container *ngIf="reservation; else noData">
+      <div class="flex flex-col gap-2">
+        <div><b>Réservation #</b>{{ reservation.id }}</div>
+        <div><b>Date :</b> {{ reservation.dateReservation }}</div>
+        <div><b>Heure :</b> {{ reservation.heureDebut || '—' }}</div>
+        <div><b>Personnes :</b> {{ reservation.partySize }}</div>
+        <div><b>Statut :</b> {{ reservation.statut || '—' }}</div>
+
+
+      </div>
+    </ng-container>
+
+    <ng-template #noData>
+      <div class="p-3 text-color-secondary">Aucune réservation liée.</div>
+    </ng-template>
+  </ng-container>
+</p-dialog>

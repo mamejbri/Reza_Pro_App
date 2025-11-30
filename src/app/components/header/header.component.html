@@ -1,26 +1,107 @@
 <div class="header-wrapper">
-    <img src="/assets/images/logo.png" alt="REZA Logo" class="logo" />
-    <div class="button-wrapper">
-        <div class="time-wrapper" *ngIf="!hideTimeWrapper">
-            <div class="icon-wrapper">
-                <i class="pi pi-clock"></i>
-            </div>
-            <div class="text-wrapper">
-                <div class="date-line">
-                    {{ currentDateTime | date: 'EEEE dd MMMM yyyy' }}
-                </div>
-                <div class="time-line">
-                    {{ currentDateTime | date: 'HH:mm:ss' }}
-                </div>
-            </div>
+  <img src="/assets/images/logo.png" alt="REZA Logo" class="logo" />
+
+  <div class="button-wrapper">
+    <div class="time-wrapper" *ngIf="!hideTimeWrapper">
+      <div class="icon-wrapper">
+        <i class="pi pi-clock"></i>
+      </div>
+      <div class="text-wrapper">
+        <div class="date-line">
+          {{ currentDateTime | date: 'EEEE dd MMMM yyyy' }}
         </div>
-        <p-button *ngIf="isMobile" icon="pi pi-bars" [rounded]="true" [text]="true" [raised]="true" severity="primary"
-            size="large" (click)="toggleDrawer()" />
-        <p-button icon="pi pi-bell" [rounded]="true" [text]="true" [raised]="true" severity="primary" size="large" />
+        <div class="time-line">
+          {{ currentDateTime | date: 'HH:mm:ss' }}
+        </div>
+      </div>
     </div>
+
+    <p-button
+      *ngIf="isMobile"
+      icon="pi pi-bars"
+      [rounded]="true"
+      [text]="true"
+      [raised]="true"
+      severity="primary"
+      size="large"
+      (click)="toggleDrawer()"
+    />
+
+    <!-- 🔔 Bell with badge -->
+    <span class="relative">
+      <p-button
+        icon="pi pi-bell"
+        [rounded]="true"
+        [text]="true"
+        [raised]="true"
+        severity="primary"
+        size="large"
+        (click)="openNotifPanel($event)"
+      ></p-button>
+
+      <p-badge
+        *ngIf="unreadCount > 0"
+        [value]="unreadCount"
+        severity="danger"
+        class="notif-badge"
+      ></p-badge>
+    </span>
+  </div>
 </div>
 
-<p-drawer [(visible)]="visibleDrawer" [modal]="true" [position]="'left'" [dismissible]="true" [showCloseIcon]="true"
-    [style]="{ width: 'unset' }">
-    <app-sidebar (closeDrawer)="visibleDrawer = false"></app-sidebar>
+<p-drawer
+  [(visible)]="visibleDrawer"
+  [modal]="true"
+  [position]="'left'"
+  [dismissible]="true"
+  [showCloseIcon]="true"
+  [style]="{ width: 'unset' }"
+>
+  <app-sidebar (closeDrawer)="visibleDrawer = false"></app-sidebar>
 </p-drawer>
+
+<!-- 🔔 Notifications Popover -->
+<p-popover #notifPopover [style]="{ width: '380px', maxWidth: '90vw' }">
+  <div class="notif-header">
+    <div class="title">Notifications</div>
+    <button
+      class="clear"
+      type="button"
+      (click)="markAllAsRead($event)"
+      *ngIf="notifications.length"
+    >
+      Tout marquer comme lu
+    </button>
+  </div>
+
+  <p-divider class="my-2"></p-divider>
+
+  <div *ngIf="loading" class="notif-loading">
+    <i class="pi pi-spin pi-spinner mr-2"></i> Chargement...
+  </div>
+
+  <div *ngIf="!loading && notifications.length === 0" class="notif-empty">
+    <i class="pi pi-bell mr-2"></i> Aucune notification
+  </div>
+
+  <div *ngIf="!loading && notifications.length > 0" class="notif-list">
+    <div
+      class="notif-item"
+      *ngFor="let n of notifications"
+      (click)="onOpenNotification(n, $event)"
+      [class.unread]="n.status === 'UNREAD'"
+    >
+      <div class="left">
+        <span class="dot" *ngIf="n.status === 'UNREAD'"></span>
+        <i class="pi" [ngClass]="iconFor(n.type)"></i>
+      </div>
+      <div class="body">
+        <div class="title">{{ n.title }}</div>
+        <div class="msg">{{ n.message }}</div>
+        <div class="meta">
+          {{ n.createdDate | date: 'dd/MM/yyyy • HH:mm' }}
+        </div>
+      </div>
+    </div>
+  </div>
+</p-popover>

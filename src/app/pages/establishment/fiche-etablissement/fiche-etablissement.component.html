@@ -7,7 +7,6 @@
         <span class="text-sm text-gray-600">L’adresse sera soumise à une validation</span>
       </div>
 
-      <!-- actions -->
       <div class="flex items-center gap-2">
         <p-button
           *ngIf="!isEditingAddress"
@@ -19,8 +18,18 @@
         </p-button>
 
         <div *ngIf="isEditingAddress" class="flex items-center gap-2">
-          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('address')"></p-button>
-          <p-button label="Enregistrer" severity="primary" size="small" (onClick)="updateAddress()"></p-button>
+          <p-button
+            label="Annuler"
+            severity="secondary"
+            size="small"
+            (onClick)="cancelEdit('address')">
+          </p-button>
+          <p-button
+            label="Enregistrer"
+            severity="primary"
+            size="small"
+            (onClick)="updateAddress()">
+          </p-button>
         </div>
       </div>
     </div>
@@ -28,29 +37,34 @@
     <div class="form-group">
       <div class="input-wrapper">
         <label for="streetName" class="text-sm">N° et le nom de la rue *</label>
-        <input id="streetName" pInputText [(ngModel)]="streetName" [disabled]="!isEditingAddress"/>
+
+        <p-autoComplete
+          inputId="streetName"
+          [(ngModel)]="streetName"
+          [suggestions]="addressSuggestions"
+          (completeMethod)="searchAddress($event)"
+          (onSelect)="onAddressSelected($event.value)"
+          [field]="'description'"
+          [dropdown]="false"
+          [forceSelection]="false"
+          [minLength]="3"
+          [delay]="200"
+          [disabled]="!isEditingAddress"
+          placeholder="Tapez votre adresse…">
+        </p-autoComplete>
       </div>
 
       <div class="input-wrapper">
         <label for="addressComplement" class="text-sm">Complément d’adresse (optionnel)</label>
-        <input id="addressComplement" pInputText [(ngModel)]="addressComplement" [disabled]="!isEditingAddress"/>
+        <input
+          id="addressComplement"
+          pInputText
+          [(ngModel)]="addressComplement"
+          [disabled]="!isEditingAddress" />
       </div>
 
-      <div class="input-wrapper">
-        <label for="country" class="text-sm">Pays</label>
-        <input id="country" pInputText [(ngModel)]="country" [disabled]="!isEditingAddress"/>
-      </div>
 
-      <div class="flex flex-row items-center gap-2.5">
-        <div class="input-wrapper">
-          <label for="postalCode" class="text-sm">Code postal</label>
-          <input id="postalCode" pInputText [(ngModel)]="postalCode" [disabled]="!isEditingAddress"/>
-        </div>
-        <div class="input-wrapper">
-          <label for="city" class="text-sm">Ville</label>
-          <input id="city" pInputText [(ngModel)]="city" [disabled]="!isEditingAddress"/>
-        </div>
-      </div>
+      
     </div>
   </div>
 
@@ -62,7 +76,6 @@
         <span class="text-sm text-gray-600">Modifier la section à-propos de ma page REZA</span>
       </div>
 
-      <!-- actions -->
       <div class="flex items-center gap-2">
         <p-button
           *ngIf="!isEditingAbout"
@@ -74,46 +87,74 @@
         </p-button>
 
         <div *ngIf="isEditingAbout" class="flex items-center gap-2">
-          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('about')"></p-button>
-          <p-button label="Enregistrer" severity="primary" size="small" (onClick)="saveDescription()"
-                    [disabled]="loading || overLimit"></p-button>
+          <p-button
+            label="Annuler"
+            severity="secondary"
+            size="small"
+            (onClick)="cancelEdit('about')">
+          </p-button>
+          <p-button
+            label="Enregistrer"
+            severity="primary"
+            size="small"
+            (onClick)="saveDescription()"
+            [disabled]="loading || overLimit">
+          </p-button>
         </div>
       </div>
     </div>
 
     <span class="text-sm">Texte soumis à validation.</span>
 
-    <div *ngIf="this.isRestaurant" class="flex flex-col gap-2">
-      <span class="text-sm font-medium">Choisir votre catégorie.</span>
-      <span class="text-xs text-gray-500">Cette section est dédiée pour les restaurants.</span>
+    <!-- Bloc filtres (remplace l'ancien bloc catégories) -->
+    <div class="flex flex-col gap-2 mt-3">
+      <span class="text-sm font-medium">Filtres de votre établissement</span>
+      <span class="text-xs text-gray-500">
+        Choisissez les caractéristiques qui décrivent le mieux votre établissement.
+      </span>
 
-      <div class="flex gap-2 flex-wrap">
-        <p-button severity="secondary" label="Choisir une catégorie" size="small"
-                  (onClick)="openCategories()"
-                  [disabled]="!isEditingAbout"></p-button>
+      <div class="flex gap-2 flex-wrap items-center">
+        <p-button
+          severity="secondary"
+          label="Choisir des filtres"
+          size="small"
+          (onClick)="openFilters()"
+          [disabled]="!isEditingAbout || !businessType">
+        </p-button>
 
-        <p-button severity="primary" label="Sauvegarder" size="small" class="tiny"
-                  (onClick)="saveCategories()"
-                  [disabled]="!isEditingAbout || selectedIds.size===0"></p-button>
+        <span class="text-xs text-gray-600" *ngIf="selectedFilterIds.size > 0">
+          {{ selectedFilterIds.size }} filtre(s) sélectionné(s).
+        </span>
       </div>
     </div>
 
-    <div class="flex flex-col gap-2 w-full">
-      <textarea rows="4" cols="30" pTextarea
-                [(ngModel)]="description"
-                (ngModelChange)="onDescChange($event)"
-                [maxlength]="charLimit"
-                [disabled]="!isEditingAbout"></textarea>
+    <div class="flex flex-col gap-2 w-full mt-4">
+      <textarea
+        rows="4"
+        cols="30"
+        pTextarea
+        [(ngModel)]="description"
+        (ngModelChange)="onDescChange($event)"
+        [maxlength]="charLimit"
+        [disabled]="!isEditingAbout">
+      </textarea>
 
       <div class="flex justify-between flex-wrap gap-4">
         <span class="text-xs text-gray-600">
           {{ description.length || 0 }} caractères / {{ charLimit }}
-          <ng-container *ngIf="overLimit" class="text-red-500"> — trop long</ng-container>
+          <ng-container *ngIf="overLimit">
+            — <span class="text-red-500">trop long</span>
+          </ng-container>
         </span>
 
-        <p-button label="Sauvegarder" severity="primary" size="small" class="tiny"
-                  [disabled]="!isEditingAbout || loading || overLimit"
-                  (onClick)="saveDescription()"></p-button>
+        <p-button
+          label="Sauvegarder"
+          severity="primary"
+          size="small"
+          class="tiny"
+          [disabled]="!isEditingAbout || loading || overLimit"
+          (onClick)="saveDescription()">
+        </p-button>
       </div>
 
       <small *ngIf="errorMsg" class="text-red-500">{{ errorMsg }}</small>
@@ -130,19 +171,48 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <p-button
-          *ngIf="!isEditingPhotos"
-          [text]="true"
-          [rounded]="true"
-          icon="pi pi-pencil"
-          (onClick)="startEdit('photos')"
-          aria-label="Modifier les photos">
-        </p-button>
+        <!-- Shared hidden input -->
+        <input
+          #photoPicker
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          (change)="onChooseFiles($event)" />
 
-        <div *ngIf="isEditingPhotos" class="flex items-center gap-2">
-          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('photos')"></p-button>
-          <p-button label="Terminer" severity="primary" size="small" (onClick)="finishPhotosEdit()"></p-button>
-        </div>
+        <ng-container *ngIf="!isEditingPhotos; else photosEditingActions">
+          <p-button
+            [text]="true"
+            [rounded]="true"
+            icon="pi pi-pencil"
+            (onClick)="startEdit('photos')"
+            aria-label="Modifier les photos">
+          </p-button>
+        </ng-container>
+
+        <ng-template #photosEditingActions>
+          <button
+            pButton
+            type="button"
+            label="Importer"
+            icon="pi pi-upload"
+            size="small"
+            (click)="onClickPhotoTile(photoPicker)">
+          </button>
+
+          <p-button
+            label="Annuler"
+            severity="secondary"
+            size="small"
+            (onClick)="cancelEdit('photos')">
+          </p-button>
+          <p-button
+            label="Terminer"
+            severity="primary"
+            size="small"
+            (onClick)="finishPhotosEdit()">
+          </p-button>
+        </ng-template>
       </div>
     </div>
 
@@ -150,37 +220,102 @@
       <span class="text-xs text-gray-500">Photos soumises à validation</span>
     </div>
 
-    <div class="flex gap-3 image-slideshow">
-      <div class="flex flex-col items-center justify-center image-wrapper gap-2"
-           [class.cursor-pointer]="isEditingPhotos"
-           (click)="isEditingPhotos && (imageImportDialog=true)">
-        <div class="icon-wrapper opacity-80">
-          <span class="pi pi-upload"></span>
+    <div class="photo-slider-container">
+      <!-- Flèche gauche -->
+      <button
+        type="button"
+        class="slider-arrow left"
+        *ngIf="images?.length"
+        (click)="scrollLeft('photos')">
+        <span class="pi pi-chevron-left"></span>
+      </button>
+
+      <!-- Slider horizontal -->
+      <div class="photo-slider image-slideshow" #photosSlider>
+        <!-- Tuile d'import -->
+        <div
+          class="flex flex-col items-center justify-center image-wrapper gap-2"
+          [class.cursor-pointer]="isEditingPhotos"
+          (click)="onClickPhotoTile(photoPicker)">
+          <div class="icon-wrapper opacity-80">
+            <span class="pi pi-upload"></span>
+          </div>
+          <span class="text-xs">Importer des photos</span>
         </div>
-        <span class="text-xs">Importer des photos</span>
+
+        <!-- Photo item (photos normales) -->
+        <div class="flex flex-col image-wrapper" *ngFor="let image of images">
+          <img [src]="image.url" [alt]="image.caption || ('Image ' + image.id)" />
+
+          <div class="p-2">
+            <div *ngIf="isEditingPhotos; else captionReadOnly" class="flex items-center gap-2">
+              <input
+                type="text"
+                pInputText
+                class="w-full"
+                [(ngModel)]="captionDraft[image.id]"
+                placeholder="Légende…" />
+              <button class="plain-button text-xs" (click)="saveCaption(image)">
+                <span class="pi pi-check"></span> OK
+              </button>
+            </div>
+            <ng-template #captionReadOnly>
+              <div class="text-xs text-gray-600" *ngIf="image.caption as cap; else noCap">{{ cap }}</div>
+              <ng-template #noCap>
+                <span class="text-xs text-gray-400">—</span>
+              </ng-template>
+            </ng-template>
+          </div>
+
+          <div class="flex justify-between flex-wrap gap-2 p-2 button-wrapper">
+            <button
+              class="plain-button text-xs"
+              [disabled]="!isEditingPhotos"
+              (click)="moveUp(image)">
+              <span class="pi pi-arrow-up"></span> Monter
+            </button>
+            <button
+              class="plain-button text-xs"
+              [disabled]="!isEditingPhotos"
+              (click)="moveDown(image)">
+              <span class="pi pi-arrow-down"></span> Descendre
+            </button>
+            <button
+              class="plain-button text-xs"
+              [disabled]="!isEditingPhotos || image.primary"
+              (click)="setPrimary(image)">
+              <span class="pi pi-star"></span> Définir principale
+            </button>
+            <button
+              class="plain-button text-xs"
+              [disabled]="!isEditingPhotos"
+              (click)="removePhoto(image)">
+              <span class="pi pi-trash"></span> Supprimer
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="flex flex-col image-wrapper" *ngFor="let image of images">
-        <span class="image-key">{{ image.id }}</span>
-        <img [src]="image.src" alt="Image {{ image.id }}" />
-        <div class="flex justify-between flex-wrap gap-3 p-2 button-wrapper">
-          <button class="plain-button text-xs" [disabled]="!isEditingPhotos">
-            <span class="pi pi-expand"></span> Recadrer
-          </button>
-          <button class="plain-button text-xs" [disabled]="!isEditingPhotos">
-            <span class="pi pi-trash"></span> Supprimer
-          </button>
-        </div>
-      </div>
+      <!-- Flèche droite -->
+      <button
+        type="button"
+        class="slider-arrow right"
+        *ngIf="images?.length"
+        (click)="scrollRight('photos')">
+        <span class="pi pi-chevron-right"></span>
+      </button>
     </div>
   </div>
 
-  <!-- Documents -->
-  <div class="card">
+  <!-- Documents (photos de menu uniquement – RESTAURANTS ONLY) -->
+  <div class="card" *ngIf="isRestaurant">
     <div class="flex items-start justify-between w-full">
       <div class="flex flex-col gap-2">
-        <h3 class="text-lg font-medium">Gestion des Documents</h3>
-        <span class="text-sm text-gray-600">Importer votre menu ou autre document PDF</span>
+        <h3 class="text-lg font-medium">Photos de menu</h3>
+        <span class="text-sm text-gray-600">
+          Importer des photos de votre menu. Elles seront ajoutées à vos photos d’établissement
+          et marquées comme photos de menu.
+        </span>
       </div>
 
       <div class="flex items-center gap-2">
@@ -190,83 +325,193 @@
           [rounded]="true"
           icon="pi pi-pencil"
           (onClick)="startEdit('docs')"
-          aria-label="Modifier les documents">
+          aria-label="Modifier les photos de menu">
         </p-button>
 
         <div *ngIf="isEditingDocs" class="flex items-center gap-2">
-          <p-button label="Annuler" severity="secondary" size="small" (onClick)="cancelEdit('docs')"></p-button>
-          <p-button label="Terminer" severity="primary" size="small" (onClick)="finishDocsEdit()"></p-button>
+          <p-button
+            label="Annuler"
+            severity="secondary"
+            size="small"
+            (onClick)="cancelEdit('docs')">
+          </p-button>
+          <p-button
+            label="Terminer"
+            severity="primary"
+            size="small"
+            (onClick)="finishDocsEdit()">
+          </p-button>
         </div>
       </div>
     </div>
 
     <div class="flex flex-col gap-1">
-      <span class="text-xs text-gray-500">Document soumis à validation</span>
+      <span class="text-xs text-gray-500">Photos de menu soumises à validation</span>
     </div>
 
-    <div class="flex gap-3 image-slideshow">
-      <div class="flex flex-col items-center justify-center image-wrapper gap-2"
-           [class.cursor-pointer]="isEditingDocs"
-           (click)="isEditingDocs && (fileImportDialog = true)">
-        <div class="icon-wrapper opacity-80">
-          <span class="pi pi-upload"></span>
+    <!-- Picker dédié aux photos de menu -->
+    <input
+      #menuPhotoPicker
+      type="file"
+      accept="image/*"
+      multiple
+      hidden
+      (change)="onChooseFiles($event)" />
+
+    <div class="photo-slider-container">
+      <!-- Flèche gauche -->
+      <button
+        type="button"
+        class="slider-arrow left"
+        *ngIf="menuImages?.length"
+        (click)="scrollLeft('menu')">
+        <span class="pi pi-chevron-left"></span>
+      </button>
+
+      <!-- Slider horizontal -->
+      <div class="photo-slider image-slideshow" #menuSlider>
+        <!-- Tuile d'import menu -->
+        <div
+          class="flex flex-col items-center justify-center image-wrapper gap-2"
+          [class.cursor-pointer]="isEditingDocs"
+          (click)="onClickMenuTile(menuPhotoPicker)">
+          <div class="icon-wrapper opacity-80">
+            <span class="pi pi-upload"></span>
+          </div>
+          <span class="text-xs">Importer des photos de menu</span>
         </div>
-        <span class="text-xs">Importer un PDF</span>
+
+        <!-- Liste des photos de menu -->
+        <div class="flex flex-col image-wrapper" *ngFor="let image of menuImages">
+          <img [src]="image.url" [alt]="image.caption || ('Menu ' + image.id)" />
+
+          <div class="p-2">
+            <div *ngIf="isEditingDocs; else menuCaptionReadOnly" class="flex items-center gap-2">
+              <input
+                type="text"
+                pInputText
+                class="w-full"
+                [(ngModel)]="captionDraft[image.id]"
+                placeholder="Légende…" />
+              <button class="plain-button text-xs" (click)="saveCaption(image)">
+                <span class="pi pi-check"></span> OK
+              </button>
+            </div>
+            <ng-template #menuCaptionReadOnly>
+              <div class="text-xs text-gray-600" *ngIf="image.caption as cap; else noMenuCap">{{ cap }}</div>
+              <ng-template #noMenuCap>
+                <span class="text-xs text-gray-400">—</span>
+              </ng-template>
+            </ng-template>
+          </div>
+
+          <div class="flex justify-between flex-wrap gap-2 p-2 button-wrapper">
+            <button
+              class="plain-button text-xs"
+              [disabled]="!isEditingDocs"
+              (click)="removePhoto(image)">
+              <span class="pi pi-trash"></span> Supprimer
+            </button>
+          </div>
+        </div>
       </div>
+
+      <!-- Flèche droite -->
+      <button
+        type="button"
+        class="slider-arrow right"
+        *ngIf="menuImages?.length"
+        (click)="scrollRight('menu')">
+        <span class="pi pi-chevron-right"></span>
+      </button>
     </div>
   </div>
 </div>
 
-<!-- Dialog: Catégories -->
+<!-- Dialog: Filtres -->
 <p-dialog
-  [(visible)]="categoryDialog"
+  [(visible)]="filterDialog"
   [modal]="true"
   [dismissableMask]="true"
-  [style]="{ width: '680px', maxWidth: '95vw' }"
+  [style]="{ width: '780px', maxWidth: '95vw' }"
   [contentStyle]="{ maxHeight: '70vh', overflowY: 'auto' }">
 
   <ng-template pTemplate="header">
     <div class="flex justify-between items-center w-full">
-      <span class="font-semibold text-base">Choisir votre catégorie</span>
-      <p-button label="Réinitialiser" severity="danger" size="small" (onClick)="resetCategories()"></p-button>
+      <span class="font-semibold text-base">Filtres de votre établissement</span>
+      <p-button
+        label="Réinitialiser"
+        severity="danger"
+        size="small"
+        (onClick)="resetFilters()">
+      </p-button>
     </div>
   </ng-template>
 
-  <!-- Search -->
   <p-iconfield class="w-full my-3">
     <p-inputicon class="pi pi-search"></p-inputicon>
-    <input type="text" pInputText class="w-full" placeholder="Chercher votre catégorie" [(ngModel)]="searchTerm" />
+    <input
+      type="text"
+      pInputText
+      class="w-full"
+      placeholder="Rechercher un filtre…"
+      [(ngModel)]="filterSearchTerm" />
   </p-iconfield>
 
-  <!-- Grid -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2 mb-3">
-    <ng-container *ngFor="let cat of filteredCategories">
-      <button
-        pButton
-        type="button"
-        [severity]="isSelected(cat.id) ? 'primary' : 'secondary'"
-        class="w-full flex items-center gap-3 p-2 rounded-xl shadow-sm hover:shadow-md text-left border border-gray-200"
-        (click)="toggle(cat.id)"
-        [attr.aria-pressed]="isSelected(cat.id)">
-        <img
-          [src]="cat.imageUrl"
-          alt="{{ cat.name }}"
-          class="h-6 w-6 rounded-full object-cover ring-1"
-          [class.ring-primary-500]="isSelected(cat.id)"
-          [class.ring-gray-300]="!isSelected(cat.id)"
-          loading="lazy" />
-        <span class="text-xs font-medium whitespace-normal break-words"
-              [class.text-primary-600]="isSelected(cat.id)"
-              [class.text-gray-700]="!isSelected(cat.id)">
-          {{ cat.name }}
-        </span>
-      </button>
+  <div class="flex flex-col gap-4 mt-2 mb-3">
+    <ng-container *ngFor="let group of filterGroups">
+      <div>
+        <h4 class="text-sm font-semibold mb-2">
+          {{ mapGroupLabel(group.group) }}
+        </h4>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <ng-container *ngFor="let opt of getFilteredOptions(group)">
+            <button
+              pButton
+              type="button"
+              [severity]="isFilterSelected(opt.id) ? 'primary' : 'secondary'"
+              class="w-full flex items-center gap-3 p-2 rounded-xl shadow-sm hover:shadow-md text-left border border-gray-200"
+              (click)="toggleFilter(opt)"
+              [attr.aria-pressed]="isFilterSelected(opt.id)">
+              <span
+                class="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold"
+                [class.bg-primary-500]="isFilterSelected(opt.id)"
+                [class.text-white]="isFilterSelected(opt.id)"
+                [class.bg-gray-200]="!isFilterSelected(opt.id)"
+                [class.text-gray-700]="!isFilterSelected(opt.id)">
+                {{ opt.libelle.charAt(0) }}
+              </span>
+              <span
+                class="text-xs font-medium whitespace-normal break-words"
+                [class.text-primary-600]="isFilterSelected(opt.id)"
+                [class.text-gray-700]="!isFilterSelected(opt.id)">
+                {{ opt.libelle }}
+              </span>
+            </button>
+          </ng-container>
+        </div>
+      </div>
     </ng-container>
+
+    <div *ngIf="filterGroups.length === 0" class="text-xs text-gray-500">
+      Aucun filtre disponible pour ce type d’établissement.
+    </div>
   </div>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-3 w-full">
-      <p-button label="Valider" severity="primary" (onClick)="categoryDialog=false"></p-button>
+      <p-button
+        label="Annuler"
+        severity="secondary"
+        (onClick)="filterDialog = false">
+      </p-button>
+
+      <p-button
+        label="Terminer"
+        severity="primary"
+        (onClick)="saveFilters()">
+      </p-button>
     </div>
   </ng-template>
 </p-dialog>

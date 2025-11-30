@@ -1,11 +1,6 @@
 import {
-  Component,
-  Input,
-  OnChanges,
-  SimpleChanges,
-  ViewChildren,
-  QueryList,
-  AfterViewInit
+  Component, Input, OnChanges, SimpleChanges,
+  ViewChildren, QueryList, AfterViewInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
@@ -18,8 +13,8 @@ interface EventItem {
   start: string;            // 'YYYY-MM-DDTHH:mm:ss'
   end: string;              // 'YYYY-MM-DDTHH:mm:ss'
 }
-
 interface Collaborator {
+  id: number;               // used for filtering
   name: string;
   events: EventItem[];
 }
@@ -33,20 +28,19 @@ interface Collaborator {
 })
 export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
   @Input() collaborators: Collaborator[] = [];
+  @Input() selectedIds: number[] | null = null;   // <- array of ids to display
   @Input() selectedDate!: Date;
 
   @ViewChildren(FullCalendarComponent) calendars!: QueryList<FullCalendarComponent>;
 
+  // In the same order as visibleCollaborators
   calendarOptionsList: CalendarOptions[] = [];
+  visibleCollaborators: Collaborator[] = [];
+  showEmptyCalendar = false;
 
   // Dialog state (opened on click)
   dialogVisible = false;
-  clickedEvent: {
-    title?: string;
-    start?: string;
-    end?: string;
-    resource?: string;
-  } | null = null;
+  clickedEvent: { title?: string; start?: string; end?: string; resource?: string } | null = null;
 
   ngAfterViewInit(): void {
     this.calendars.changes.subscribe(() => this.gotoSelectedDateOnAll());
@@ -54,16 +48,28 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['selectedDate'] || changes['collaborators']) {
+    if (changes['selectedDate'] || changes['collaborators'] || changes['selectedIds']) {
       this.updateCalendarOptions();
       this.gotoSelectedDateOnAll();
     }
   }
 
   private updateCalendarOptions(): void {
-    const day = this.yyyyMmDd(this.selectedDate);
+  const day = this.yyyyMmDd(this.selectedDate);
 
-    this.calendarOptionsList = this.collaborators.map((collab) => {
+  const hasExplicitEmptySelection =
+    Array.isArray(this.selectedIds) && this.selectedIds.length === 0;
+
+  // when nothing selected -> no collaborators shown
+  this.visibleCollaborators =
+    Array.isArray(this.selectedIds) && this.selectedIds.length
+      ? this.collaborators.filter(c => this.selectedIds!.includes(c.id))
+      : (hasExplicitEmptySelection ? [] : this.collaborators);
+
+  this.showEmptyCalendar = hasExplicitEmptySelection;
+
+  if (this.visibleCollaborators.length > 0) {
+    this.calendarOptionsList = this.visibleCollaborators.map((collab) => {
       const eventsForDay: EventInput[] = (collab.events ?? [])
         .filter(e => (e.start ?? '').slice(0, 10) === day)
         .map(e => ({ title: e.title, start: e.start, end: e.end }));
@@ -74,17 +80,21 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
         resourceName: collab.name
       });
     });
+  } else {
+    // render one empty calendar (no resources/events), so the grid still shows
+    this.calendarOptionsList = [
+      this.buildOptions({
+        events: [],
+        initialDate: day,
+        resourceName: ''
+      })
+    ];
   }
+}
 
   private buildOptions({
-    events,
-    initialDate,
-    resourceName
-  }: {
-    events: EventInput[];
-    initialDate: string;
-    resourceName: string;
-  }): CalendarOptions {
+    events, initialDate, resourceName
+  }: { events: EventInput[]; initialDate: string; resourceName: string; }): CalendarOptions {
     return {
       plugins: [timeGridPlugin],
       initialView: 'timeGridDay',
@@ -98,14 +108,13 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
       slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
 
       events,
-      // Native tooltip on hover
+
       eventDidMount: (info) => {
         const start = info.event.start ? this.fmtTime(info.event.start) : '';
         const end = info.event.end ? this.fmtTime(info.event.end) : '';
-        const tip = `${info.event.title}\n${start} – ${end}`;
-        (info.el as HTMLElement).setAttribute('title', tip);
+        (info.el as HTMLElement).setAttribute('title', `${info.event.title}\n${start} – ${end}`);
       },
-      // Dialog on click
+
       eventClick: (arg) => {
         this.clickedEvent = {
           title: arg.event.title,
@@ -134,9 +143,6 @@ export class AgendaDayViewComponent implements OnChanges, AfterViewInit {
   }
 
   private fmtTime(d: Date): string {
-    // 24h HH:mm
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    // if you prefer Angular date pipe, you could store toISOString() and use in template;
-    // but native formatting is fine for the tooltip.
   }
 }

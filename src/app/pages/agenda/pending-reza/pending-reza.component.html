@@ -9,7 +9,7 @@
     <div
       class="prestation-wrapper w-full"
       *ngFor="let item of items; trackBy: trackById">
-      <div class="text-wrapper">
+      <div *ngIf="!this.isRestaurant" class="text-wrapper">
         <span class="text-lg font-semibold">Collaborateur :</span>
         <span class="text-lg">{{ item.collaborateur || '-' }}</span>
 

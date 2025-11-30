@@ -1,24 +1,34 @@
-<div class="calendar-row">
-  <div class="calendar-column" *ngFor="let collaborator of collaborators; let i = index">
+<!-- Normal mode: one column per selected collaborator -->
+<div class="calendar-row" *ngIf="!showEmptyCalendar; else emptyCalendarTpl">
+  <div class="calendar-column" *ngFor="let collaborator of visibleCollaborators; let i = index">
     <div class="calendar-title">{{ collaborator.name }}</div>
-
     <ng-container *ngIf="calendarOptionsList[i] as opts">
       <full-calendar [options]="opts"></full-calendar>
     </ng-container>
   </div>
 </div>
 
-<!-- Click details dialog -->
+<!-- Empty selection: show a single empty calendar (no collaborator title) -->
+<ng-template #emptyCalendarTpl>
+  <div class="calendar-row">
+    <div class="calendar-column">
+      <ng-container *ngIf="calendarOptionsList[0] as opts">
+        <full-calendar [options]="opts"></full-calendar>
+      </ng-container>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Click details dialog (unchanged) -->
 <p-dialog
   [(visible)]="dialogVisible"
   [modal]="true"
   [dismissableMask]="true"
   [style]="{ width: '28rem' }"
-  header="Détails de réservation"
->
+  header="Détails de réservation">
   <ng-container *ngIf="clickedEvent as ev">
     <div class="dlg-line"><strong>{{ ev.title }}</strong></div>
-    <div class="dlg-line" *ngIf="ev.resource">Ressource: {{ ev.resource }}</div>
+    <div class="dlg-line" *ngIf="ev.resource">Collaborateur: {{ ev.resource }}</div>
     <div class="dlg-line">Début: {{ ev.start | date:'fullDate' }} • {{ ev.start | date:'HH:mm' }}</div>
     <div class="dlg-line">Fin: {{ ev.end   | date:'fullDate' }} • {{ ev.end   | date:'HH:mm' }}</div>
   </ng-container>

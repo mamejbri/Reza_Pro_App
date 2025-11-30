@@ -68,7 +68,7 @@ export class SidebarComponent implements OnInit {
       items.push({ label: 'Parametre Agenda', icon: 'pi-calendar', route: 'config-agenda' });
     }
  items.push(
-      { label: 'Paramètre établissement', icon: 'pi-shop', route: 'establishment' },
+      { label: 'Paramètre étab.', icon: 'pi-shop', route: 'establishment' },
       { label: 'SMS & EMAIL', icon: 'pi-comment', route: 'sms-email' },
       { label: 'Clients', icon: 'pi-user', route: 'clients' },
       { label: 'Avis', icon: 'pi-comments', route: 'avis' },

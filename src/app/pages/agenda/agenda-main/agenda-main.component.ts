@@ -1,23 +1,25 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
 import { Dialog } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
+import { MultiSelectModule } from 'primeng/multiselect';
 
 import { AgendaDayViewComponent } from './agenda-day-view/agenda-day-view.component';
 import { AgendaWeekViewComponent } from './agenda-week-view/agenda-week-view.component';
 
 import { Option } from '../../../model/option.model';
-import {ReservationListItem } from '../../../model/reservation.model';
+import { ReservationListItem } from '../../../model/reservation.model';
 import { CollaborateurService } from '../../../service/collaborateur.service';
 import { Page, ReservationService } from '../../../service/reservation.service';
 
 interface EventItem {
   title: string;
-  start: string;              // 'YYYY-MM-DDTHH:mm:ss'
-  end: string;                // 'YYYY-MM-DDTHH:mm:ss'
-  extendedProps?: any;        // for dialog / tooltip / conflict flag
+  start: string;
+  end: string;
+  extendedProps?: any;
 }
 interface Collaborator {
   id: number;
@@ -31,6 +33,7 @@ interface Collaborator {
   imports: [
     CommonModule, FormsModule,
     Dialog, ButtonModule, DatePicker,
+    MultiSelectModule,
     AgendaDayViewComponent, AgendaWeekViewComponent
   ],
   templateUrl: './agenda-main.component.html',
@@ -40,10 +43,15 @@ export class AgendaMainComponent implements OnInit {
   visible = false;
   selectedDate: Date = new Date();
   viewMode: 'day' | 'week' = 'day';
+
   selectedCollaboratorIndex = 0;
+  selectedCollaboratorIdsDay: number[] = [];
+  selectedCollaboratorIdsWeek: number[] = [];
 
   collaborators: Collaborator[] = [];
   private readonly SINGLE_CAL_ID = -1;
+
+  private lastDaySelectionSig = '';
 
   constructor(
     private reservationService: ReservationService,
@@ -56,11 +64,51 @@ export class AgendaMainComponent implements OnInit {
 
   showDialog(): void { this.visible = true; }
   onDateSelected(): void { this.visible = false; this.loadCollaboratorsAndEvents(); }
-  onCollaboratorChange(): void {}
-  switchToDayView(): void { this.viewMode = 'day'; this.loadCollaboratorsAndEvents(); }
-  switchToWeekView(): void { this.viewMode = 'week'; this.loadCollaboratorsAndEvents(); }
 
-  // ── Date helpers
+  onCollaboratorChange(): void {
+    const sel = this.collaborators[this.selectedCollaboratorIndex];
+    this.selectedCollaboratorIdsDay = sel ? [sel.id] : [];
+  }
+
+  switchToDayView(): void {
+    this.viewMode = 'day';
+    if (this.selectedCollaboratorIndex < 0 || this.selectedCollaboratorIndex >= this.collaborators.length) {
+      this.selectedCollaboratorIndex = 0;
+    }
+    if (!this.selectedCollaboratorIdsDay?.length) {
+      const sel = this.collaborators[this.selectedCollaboratorIndex];
+      this.selectedCollaboratorIdsDay = sel ? [sel.id] : [];
+    }
+    const { from, to } = this.getRangeForCurrentView();
+    this.loadReservations(from, to);
+  }
+
+  switchToWeekView(): void {
+    this.viewMode = 'week';
+    if (!this.selectedCollaboratorIdsWeek?.length) {
+      this.selectedCollaboratorIdsWeek = this.collaborators.slice(0, 4).map(c => c.id);
+    } else if (this.selectedCollaboratorIdsWeek.length > 4) {
+      this.selectedCollaboratorIdsWeek = this.selectedCollaboratorIdsWeek.slice(0, 4);
+    }
+  }
+
+  onDayCollaboratorsChange(ids: number[]): void {
+    const allowed = new Set<number>();
+    for (const c of this.collaborators) {
+      if (ids.includes(c.id)) {
+        allowed.add(c.id);
+        if (allowed.size === 4) break;
+      }
+    }
+    this.selectedCollaboratorIdsDay = Array.from(allowed);
+    const sig = this.selectedCollaboratorIdsDay.join(',');
+    if (sig === this.lastDaySelectionSig) return;
+    this.lastDaySelectionSig = sig;
+
+    const { from, to } = this.getRangeForCurrentView();
+    this.loadReservations(from, to);
+  }
+
   getStartOfWeek(date: Date): Date {
     const day = date.getDay();
     const diff = day === 0 ? -6 : 1 - day;
@@ -80,36 +128,42 @@ export class AgendaMainComponent implements OnInit {
     return dt.toISOString().slice(0, 10);
   }
 
-  // ── Loaders
+  /** ✅ Uses OLD endpoint: /collaborateurs/options */
   private loadCollaboratorsAndEvents(): void {
-    this.collaborateurService.options('', 200).subscribe({
-      next: (opts: Option[]) => {
-        const prevId = this.collaborators[this.selectedCollaboratorIndex]?.id ?? null;
+    const applyOptions = (opts: Option[] | null) => {
+      const prevIdx = this.selectedCollaboratorIndex;
+      const prevDayIds = [...this.selectedCollaboratorIdsDay];
+      const prevWeekIds = [...this.selectedCollaboratorIdsWeek];
 
-        const fromOptions = (opts ?? []).map<Collaborator>(o => ({
-          id: o.id!, name: o.label!, events: []
-        }));
+      const fromOptions = (opts ?? []).map<Collaborator>(o => ({
+        id: o.id!, name: o.label!, events: []
+      }));
 
-        this.collaborators = fromOptions.length > 0
-          ? fromOptions
-          : [{ id: this.SINGLE_CAL_ID, name: 'Agenda', events: [] }];
+      this.collaborators = fromOptions.length > 0
+        ? fromOptions
+        : [{ id: this.SINGLE_CAL_ID, name: 'Agenda', events: [] }];
 
-        if (this.collaborators.length > 0) {
-          const idx = prevId ? this.collaborators.findIndex(c => c.id === prevId) : 0;
-          this.selectedCollaboratorIndex = idx >= 0 ? idx : 0;
-        } else {
-          this.selectedCollaboratorIndex = 0;
-        }
+      const safeIdx = prevIdx >= 0 && prevIdx < this.collaborators.length ? prevIdx : 0;
+      this.selectedCollaboratorIndex = safeIdx;
 
-        const { from, to } = this.getRangeForCurrentView();
-        this.loadReservations(from, to);
-      },
-      error: () => {
-        // still render empty calendar
-        this.collaborators = [{ id: this.SINGLE_CAL_ID, name: 'Agenda', events: [] }];
-        const { from, to } = this.getRangeForCurrentView();
-        this.loadReservations(from, to);
-      }
+      const fromPrevIds = prevDayIds.filter(id => this.collaborators.some(c => c.id === id));
+      this.selectedCollaboratorIdsDay = fromPrevIds.length
+        ? fromPrevIds.slice(0, 4)
+        : [this.collaborators[safeIdx].id];
+
+      const validIds = new Set(this.collaborators.map(c => c.id));
+      let weekIds = prevWeekIds.filter(id => validIds.has(id));
+      if (!weekIds.length) weekIds = this.collaborators.slice(0, 4).map(c => c.id);
+      if (weekIds.length > 4) weekIds = weekIds.slice(0, 4);
+      this.selectedCollaboratorIdsWeek = weekIds;
+
+      const { from, to } = this.getRangeForCurrentView();
+      this.loadReservations(from, to);
+    };
+
+    this.collaborateurService.optionsAgenda(undefined, 200).subscribe({
+      next: (opts) => applyOptions(opts || []),
+      error: () => applyOptions(null)
     });
   }
 
@@ -137,7 +191,6 @@ export class AgendaMainComponent implements OnInit {
       });
   }
 
-  // ── Mapping + conflict detection
   private mapReservationsToCollaborators(items: ReservationListItem[]): void {
     const singleMode = this.collaborators.length === 1 && this.collaborators[0].id === this.SINGLE_CAL_ID;
     if (singleMode) {
@@ -162,7 +215,6 @@ export class AgendaMainComponent implements OnInit {
       if (evt) byId.get(key)!.events.push(evt);
     }
 
-    // mark overlaps per collaborator bucket
     const ordered: Collaborator[] = [];
     for (const c of this.collaborators) {
       const bucket = byId.get(c.id)!;
@@ -180,19 +232,12 @@ export class AgendaMainComponent implements OnInit {
 
   private markConflicts(events: EventItem[]): EventItem[] {
     if (events.length <= 1) return events;
-
-    // clone shallow to avoid mutating original references
     const arr = events.map(e => ({ ...e, extendedProps: { ...(e.extendedProps || {}) } }));
-
-    // sort by start time
     arr.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
-
-    // sweep-line: if current.start < prev.end => conflict
     let prevEnd = new Date(arr[0].end).getTime();
     for (let i = 1; i < arr.length; i++) {
       const curStart = new Date(arr[i].start).getTime();
       if (curStart < prevEnd) {
-        // mark this and previous as conflict (backtrack to mark overlapping chain)
         arr[i].extendedProps.conflict = true;
         arr[i - 1].extendedProps.conflict = true;
       }
@@ -248,7 +293,6 @@ export class AgendaMainComponent implements OnInit {
 
     const evt: EventItem = { title: this.makeTitle(r), start, end, extendedProps: ep };
 
-    // ensure end > start
     if (new Date(evt.end).getTime() <= new Date(evt.start).getTime()) {
       evt.end = this.addMinutesIso(evt.start, 30);
     }

@@ -109,3 +109,7 @@
     .row:not(.header) { border-top: 1px dashed #e5e7eb; }
   }
 }
+.chart-canvas { height: 260px; }
+.chart-card.wide .chart-canvas { height: 320px; }
+.chart-canvas canvas { width: 100% !important; height: 100% !important; }
+.hidden { display: none; }

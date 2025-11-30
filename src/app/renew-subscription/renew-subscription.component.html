@@ -1,0 +1,193 @@
+<div class="renew-container min-h-screen flex flex-col items-center bg-slate-50">
+  <!-- Header -->
+  <div class="w-full max-w-3xl flex items-center justify-between px-4 pt-6">
+    <p-button
+      icon="pi pi-chevron-left"
+      [rounded]="true"
+      severity="primary"
+      (onClick)="back()"
+      [disabled]="loading">
+    </p-button>
+
+    <img src="/assets/images/logo.png" alt="REZA Logo" class="h-10" />
+  </div>
+
+  <!-- Card -->
+  <div class="w-full max-w-3xl px-4 mt-6">
+    <div class="rounded-2xl shadow-md bg-white p-6">
+      <h1 class="text-2xl font-bold mb-2 text-center">Renouveler mon abonnement</h1>
+      <p class="text-sm text-center text-gray-600 mb-6">
+        Choisissez l’offre REZA et le mode de facturation pour renouveler l’accès à votre espace.
+      </p>
+
+      <!-- Alert erreur -->
+      <div *ngIf="errorMessage" class="mb-4 text-sm text-red-600">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Cartes offres -->
+      <div class="grid sm:grid-cols-2 gap-4 mb-6">
+        <!-- ESSENTIEL -->
+        <div
+          class="rounded-xl border p-4 flex flex-col transition-all cursor-pointer"
+          [ngClass]="{'ring-2 ring-blue-600 border-blue-400': selectedPlan === 'ESSENTIEL'}"
+          (click)="choosePlan('ESSENTIEL')"
+        >
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold mb-2">REZA ESSENTIEL</h3>
+              <span
+                *ngIf="selectedPlan === 'ESSENTIEL'"
+                class="text-xs px-2 py-1 rounded bg-blue-600 text-white"
+              >
+                Sélectionné
+              </span>
+            </div>
+            <p class="text-sm opacity-80">Sans engagement</p>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Agenda en ligne</li>
+              <li>Page établissement personnalisée</li>
+              <li>Visibilité sur REZA</li>
+              <li>Widget de réservation intégré</li>
+              <li>Support 24/7 (mail)</li>
+              <li>Rappels illimités & 40 SMS</li>
+              <li>Fiches clients</li>
+              <li>Gestion des avis</li>
+              <li>Acompte & paiement en ligne</li>
+            </ul>
+            <div class="text-sm mt-3 space-y-1">
+              <div>Mensuel : <b>{{ getMonthlyPrice('ESSENTIEL') }} Dhs/mois</b></div>
+              <div>Annuel : <b>{{ getYearlyMonthlyPrice('ESSENTIEL') }} Dhs/mois</b> (15% d’économie)</div>
+            </div>
+          </div>
+          <div class="mt-auto pt-4">
+            <p-button
+              label="Choisir ESSENTIEL"
+              [severity]="selectedPlan === 'ESSENTIEL' ? 'success' : 'primary'"
+              [disabled]="loading"
+              (onClick)="choosePlan('ESSENTIEL')">
+            </p-button>
+          </div>
+        </div>
+
+        <!-- PRO -->
+        <div
+          class="rounded-xl border p-4 flex flex-col transition-all cursor-pointer"
+          [ngClass]="{'ring-2 ring-blue-600 border-blue-400': selectedPlan === 'PRO'}"
+          (click)="choosePlan('PRO')"
+        >
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold mb-2">REZA PRO</h3>
+              <span
+                *ngIf="selectedPlan === 'PRO'"
+                class="text-xs px-2 py-1 rounded bg-blue-600 text-white"
+              >
+                Sélectionné
+              </span>
+            </div>
+            <p class="text-sm opacity-80">Sans engagement</p>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Agenda en ligne</li>
+              <li>Page établissement personnalisée</li>
+              <li>Visibilité sur REZA</li>
+              <li>Widget de réservation intégré</li>
+              <li>Support prioritaire 24/7</li>
+              <li>Rappels illimités & 90 SMS</li>
+              <li>Analytics & rapports</li>
+              <li>Fiches & analytics clients</li>
+              <li>Gestion des avis</li>
+              <li>Acompte & paiement en ligne</li>
+            </ul>
+            <div class="text-sm mt-3 space-y-1">
+              <div>Mensuel : <b>{{ getMonthlyPrice('PRO') }} Dhs/mois</b></div>
+              <div>Annuel : <b>{{ getYearlyMonthlyPrice('PRO') }} Dhs/mois</b> (15% d’économie)</div>
+            </div>
+          </div>
+          <div class="mt-auto pt-4">
+            <p-button
+              label="Choisir PRO"
+              [severity]="selectedPlan === 'PRO' ? 'success' : 'primary'"
+              [disabled]="loading"
+              (onClick)="choosePlan('PRO')">
+            </p-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode de facturation -->
+      <div class="mb-6">
+        <h2 class="text-base font-semibold mb-3">Mode de facturation</h2>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <label class="flex items-start gap-2 cursor-pointer">
+            <p-radioButton
+              name="billing"
+              value="MENSUEL"
+              [(ngModel)]="billingCycle"
+              inputId="bill1"
+              [disabled]="loading">
+            </p-radioButton>
+            <span class="leading-snug">
+              Mensuel
+              <ng-container *ngIf="selectedPlan === 'ESSENTIEL'">
+                — {{ getMonthlyPrice('ESSENTIEL') }} Dhs/mois
+              </ng-container>
+              <ng-container *ngIf="selectedPlan === 'PRO'">
+                — {{ getMonthlyPrice('PRO') }} Dhs/mois
+              </ng-container>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2 cursor-pointer">
+            <p-radioButton
+              name="billing"
+              value="ANNUEL"
+              [(ngModel)]="billingCycle"
+              inputId="bill2"
+              [disabled]="loading">
+            </p-radioButton>
+            <span class="leading-snug">
+              Annuel
+              <ng-container *ngIf="selectedPlan === 'ESSENTIEL'">
+                — {{ getYearlyMonthlyPrice('ESSENTIEL') }} Dhs/mois (15% d’économie)
+              </ng-container>
+              <ng-container *ngIf="selectedPlan === 'PRO'">
+                — {{ getYearlyMonthlyPrice('PRO') }} Dhs/mois (15% d’économie)
+              </ng-container>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Récap & CTA -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-gray-700">
+          <div *ngIf="selectedPlan && billingCycle">
+            <span class="font-medium">Total :</span>
+            <ng-container *ngIf="billingCycle === 'MENSUEL'">
+              {{ getTotalPriceMAD(selectedPlan, billingCycle) }} Dhs / mois
+            </ng-container>
+            <ng-container *ngIf="billingCycle === 'ANNUEL'">
+              {{ getTotalPriceMAD(selectedPlan, billingCycle) }} Dhs / an
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="flex gap-2 w-full sm:w-auto justify-end">
+          <p-button
+            label="Annuler"
+            severity="secondary"
+            (onClick)="back()"
+            [disabled]="loading">
+          </p-button>
+          <p-button
+            [label]="loading ? 'Ouverture du paiement…' : 'Passer au paiement'"
+            severity="primary"
+            (onClick)="confirm()"
+            [disabled]="loading">
+          </p-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
