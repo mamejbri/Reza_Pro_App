@@ -1,0 +1,9 @@
+version: "3.9"
+
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE}
+    container_name: reza_frontend
+    ports:
+      - "80:80"
+    restart: unless-stopped

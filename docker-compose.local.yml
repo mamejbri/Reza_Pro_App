@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reza_frontend_local
+    ports:
+      - "4200:80"
+    environment:
+      API_URL: http://localhost:8080
+    restart: unless-stopped
